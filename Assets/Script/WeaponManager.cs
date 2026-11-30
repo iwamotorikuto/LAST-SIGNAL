@@ -1,7 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-
+using UnityEngine.InputSystem;
 public class WeaponManager : MonoBehaviour
 {
     public enum WeaponType
@@ -143,20 +143,24 @@ public class WeaponManager : MonoBehaviour
     //--------------------------------
     // 更新
     //--------------------------------
-
     private void Update()
     {
-        if (Input.GetKeyDown(KeyCode.Alpha1))
+        Gamepad pad = Gamepad.current;
+
+        if (Input.GetKeyDown(KeyCode.Alpha1) ||
+            (pad != null && pad.dpad.left.wasPressedThisFrame))
         {
             ChangeWeapon(WeaponType.Pistol);
         }
 
-        if (Input.GetKeyDown(KeyCode.Alpha2))
+        if (Input.GetKeyDown(KeyCode.Alpha2) ||
+            (pad != null && pad.dpad.right.wasPressedThisFrame))
         {
             ChangeWeapon(WeaponType.Knife);
         }
 
-        if (Input.GetKeyDown(KeyCode.Alpha3))
+        if (Input.GetKeyDown(KeyCode.Alpha3) ||
+            (pad != null && pad.dpad.up.wasPressedThisFrame))
         {
             ChangeWeapon(WeaponType.None);
         }
@@ -172,7 +176,7 @@ public class WeaponManager : MonoBehaviour
             ApplyWeapon();
         }
     }
-
+    
     //--------------------------------
     // 武器切替
     //--------------------------------
