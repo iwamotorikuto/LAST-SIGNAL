@@ -1,6 +1,8 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using static UnityEngine.InputSystem.LowLevel.InputStateHistory;
 
 /// <summary>
 /// ピストル専用スクリプト
@@ -92,25 +94,53 @@ public class PlayerPistolOperater : MonoBehaviour
 
     private void HandleInput()
     {
-        // 弾の切り替え
-        if (Input.GetKeyDown(switchAmmoKey))
+        Keyboard kb = Keyboard.current;
+        Mouse mouse = Mouse.current;
+        Gamepad pad = Gamepad.current;
+
+        // 弾切替
+        bool switchPressed =
+            (kb != null &&
+             kb.tKey.wasPressedThisFrame)
+            ||
+            (pad != null &&
+             pad.buttonNorth.wasPressedThisFrame); // Yボタン
+
+        if (switchPressed)
         {
             SwitchAmmo();
-            if (isReloading) return; // 切り替えでリロードが始まったら、この回は終わり
+            SEManager.Instance?.PlaySE(SEType.BulletSwap, 0.2f);
+            if (isReloading)
+                return;
         }
 
         bool hasReserve = weaponManager.ReserveAmmo > 0;
 
-        // R キー、またはマガジンが空のとき、予備があればリロード
-        if ((Input.GetKeyDown(KeyCode.R) || weaponManager.CurrentAmmo <= 0)
+        // リロード
+        bool reloadPressed =
+            (kb != null &&
+             kb.rKey.wasPressedThisFrame)
+            ||
+            (pad != null &&
+             pad.buttonWest.wasPressedThisFrame); // Xボタン
+
+        if ((reloadPressed ||
+             weaponManager.CurrentAmmo <= 0)
             && hasReserve
             && weaponManager.CurrentAmmo < weaponManager.MagazineSize)
         {
             StartReload();
         }
 
-        // 構え中に、左クリックで発射
-        if (playerController.IsAiming && Input.GetMouseButtonDown(0))
+        // 発射
+        bool firePressed =
+            (mouse != null &&
+             mouse.leftButton.wasPressedThisFrame)
+            ||
+            (pad != null &&
+             pad.rightTrigger.wasPressedThisFrame);
+
+        if (playerController.IsAiming && firePressed)
         {
             Fire();
         }
@@ -132,6 +162,8 @@ public class PlayerPistolOperater : MonoBehaviour
         shotTimer = 0f;
 
         weaponManager.ConsumeAmmo();
+
+        SEManager.Instance?.PlaySE(SEType.GunShot,0.2f);
 
         SpawnBullet();
 
@@ -225,7 +257,7 @@ public class PlayerPistolOperater : MonoBehaviour
     {
         isReloading = true;
         reloadTimer = 0f;
-
+        SEManager.Instance?.PlaySE(SEType.Reload, 0.2f);
         Debug.Log("リロード開始");
     }
 
