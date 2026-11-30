@@ -89,16 +89,7 @@ public class PlayerAnimation : MonoBehaviour
         }
         PlayAnimation nextAnimation = PlayAnimation.Idle;
 
-        // 優先度：蘇生中 > しゃがみ込み中 > 構え中(Aim) ※ただしナイフ時は除外 > ジャンプ・移動等
-        if (playerRescueOperation != null && playerRescueOperation.IsRescuing)
-        {
-            nextAnimation = PlayAnimation.Kneel;
-        }
-        else if (playerRescueOperation != null && playerRescueOperation.IsKneelingDown)
-        {
-            nextAnimation = PlayAnimation.KneelingDown;
-        }
-        // 死亡は最優先: 一度だけ Die を再生して、以降は他のアニメに切り替えない
+        // 死亡
         if (playerstats != null && playerstats.IsDead)
         {
             if (currentAnimation != PlayAnimation.Die)
@@ -109,23 +100,27 @@ public class PlayerAnimation : MonoBehaviour
             }
             return;
         }
-        // 銃を構えている（IsAiming が true）かつ、ナイフを持っていないときだけピストル系にする
+
+        // 救助中
+        if (playerRescueOperation != null && playerRescueOperation.IsRescuing)
+        {
+            nextAnimation = PlayAnimation.Kneel;
+        }
+        else if (playerRescueOperation != null && playerRescueOperation.IsKneelingDown)
+        {
+            nextAnimation = PlayAnimation.KneelingDown;
+        }
         else if (playerController.IsAiming && !isHoldingKnife)
         {
             if (playerController.IsRunning)
-            {
                 nextAnimation = PlayAnimation.PistolRun;
-            }
             else if (playerController.IsMoving)
-            {
                 nextAnimation = PlayAnimation.PistolWalk;
-            }
             else
-            {
                 nextAnimation = PlayAnimation.PistolIdle;
-            }
         }
-        else if (playerController.IsJumping || !GetComponent<CharacterController>().isGrounded)
+        else if (playerController.IsJumping ||
+                 !GetComponent<CharacterController>().isGrounded)
         {
             nextAnimation = PlayAnimation.Jumping;
         }
