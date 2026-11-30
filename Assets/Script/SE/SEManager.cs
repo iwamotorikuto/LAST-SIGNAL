@@ -13,7 +13,7 @@ public enum SEType
     PlayerSquat, // プレイヤーがしゃがんだときのSE
     Reload, // レジスターしたときのSE
     BulletSwap, // 弾の交換時のSE
-    Eiming, // エイム時のSE
+    Aiming, // エイム時のSE
     KnifeAttack // ナイフ攻撃時のSE
 }
 
