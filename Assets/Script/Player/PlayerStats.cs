@@ -9,11 +9,12 @@ public class PlayerStats : MonoBehaviour, IDamageable
     [SerializeField] private float maxHP = 50f;
     [SerializeField] private float currentHP;
     // 変数を追加
-    // [SerializeField] private GameOverUI gameOverUI;
+    [SerializeField] private GameOverUI gameOverUI;
     public float CurrentHP => currentHP;
     public float MaxHP => maxHP;
     public bool IsDead { get; private set; }
     public event Action<float> OnHpChanged; // HPが変化した瞬間に通知する
+   
     public event Action OnDied; // 死亡した瞬間に1回だけ通知する
 
     private void Start()
@@ -32,9 +33,6 @@ public class PlayerStats : MonoBehaviour, IDamageable
         if (currentHP <= 0f)
         {
             Die();
-
-            // HP0になった処理の中で呼ぶ
-            // gameOverUI.Show();
         }
 
         OnHpChanged?.Invoke(currentHP);
@@ -56,6 +54,8 @@ public class PlayerStats : MonoBehaviour, IDamageable
     {
         IsDead = true; 
         Debug.Log("プレイヤーは力尽きた……");
+        // HP0になった処理の中で呼ぶ
+        gameOverUI.Show();
         OnDied?.Invoke();
     }
 
