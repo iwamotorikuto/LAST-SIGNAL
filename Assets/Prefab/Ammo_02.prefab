@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 7668396320404491739}
   - component: {fileID: -3131523533554985372}
   - component: {fileID: -9090578150468948633}
+  - component: {fileID: 8499598523410277032}
   m_Layer: 0
   m_Name: Ammo_02
   m_TagString: Untagged
@@ -120,3 +121,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   data: {fileID: 11400000, guid: 5dd094d964a11d74980f3d412f144915, type: 2}
   amount: 10
+--- !u!114 &8499598523410277032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2147124809733263021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c607910474a210f46a1d5c8e89a6e074, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lifeTime: 3
+  damage: 10
