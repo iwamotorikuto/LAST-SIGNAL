@@ -60,25 +60,22 @@ public class GameOverUI : MonoBehaviour
         float timer = 0.0f;
         while (timer < fadeTime)
         {
-            timer += 0.0f;
-            while (timer < fadeTime)
-            {
-                timer += Time.unscaledDeltaTime;
-                gameOverGroup.alpha = timer / fadeTime;
-                yield return null;
-            }
-            //端数のずれを防ぐ
-            gameOverGroup.alpha = 1.0f;
-
-            gameOverGroup.interactable = true;
-            gameOverGroup.blocksRaycasts = true;
-
-            //1フレーム待ってから、Retryを選択状態にする
-            yield return null;
-            EventSystem.current.SetSelectedGameObject(firstButton);
-
-            //演出が終わったら最後に時間を止める
-            Time.timeScale = 0.0f;
+             timer += Time.unscaledDeltaTime;
+             gameOverGroup.alpha = timer / fadeTime;
+             yield return null;
         }
+        //端数のずれを防ぐ
+        gameOverGroup.alpha = 1.0f;
+
+        gameOverGroup.interactable = true;
+        gameOverGroup.blocksRaycasts = true;
+
+        //1フレーム待ってから、Retryを選択状態にする
+         yield return null;
+         EventSystem.current.SetSelectedGameObject(firstButton);
+
+         //演出が終わったら最後に時間を止める
+        Time.timeScale = 0.0f;
+        
     }
 }
