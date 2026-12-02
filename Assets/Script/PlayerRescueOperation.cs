@@ -25,13 +25,21 @@ public class PlayerRescueOperation : MonoBehaviour
     // アニメーション側から参照するためのフラグ
     public bool IsKneelingDown { get; private set; }
     public bool IsRescuing { get; private set; }
-
+    public bool IsBusy =>
+    currentState == RescueState.KneelingDown ||
+    currentState == RescueState.Rescuing;
     private NPCDown targetNPC; // 現在ターゲットにしているNPC
 
     void Update()
     {
         // 近くにいるダウン中のNPCを常に探索
         FindNearestNPC();
+
+        //救助中は他の操作を受け付けないようにする
+        if (currentState == RescueState.Rescuing)
+        {
+            return;
+        }
 
         // 1. 待機中：Eキー または ゲームパッドのXボタン でしゃがみ込み状態へ
         if (currentState == RescueState.Idle)

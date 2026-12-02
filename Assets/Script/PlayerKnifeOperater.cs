@@ -14,7 +14,7 @@ public class PlayerKnifeOperater : MonoBehaviour
     [Min(0.1f)]
     [SerializeField] private float knifeRange = 2.0f;
     [SerializeField] private int knifeDamage = 25;
-
+    [SerializeField] private WeaponManager weaponManager;
     [Header("--- 当たり判定用設定 ---")]
     [SerializeField] private Transform attackPoint;
     [SerializeField] private LayerMask enemyLayer;
@@ -28,14 +28,24 @@ public class PlayerKnifeOperater : MonoBehaviour
     {
         if (playerAnimation == null)
             playerAnimation = GetComponent<PlayerAnimation>();
-    }
 
+        if (weaponManager == null)
+            weaponManager = GetComponent<WeaponManager>();
+    }
+     
     private void Update()
     {
+        if (weaponManager != null &&
+        weaponManager.CurrentWeapon != WeaponManager.WeaponType.Knife)
+        {
+            return;
+        }
+
         timeSinceLastAttack += Time.deltaTime;
 
         Keyboard kb = Keyboard.current;
         Gamepad pad = Gamepad.current;
+      
 
         bool knifePressed =
             (kb != null && kb.qKey.wasPressedThisFrame)
