@@ -119,11 +119,6 @@ public class PlayerAnimation : MonoBehaviour
             else
                 nextAnimation = PlayAnimation.PistolIdle;
         }
-        else if (playerController.IsJumping ||
-                 !GetComponent<CharacterController>().isGrounded)
-        {
-            nextAnimation = PlayAnimation.Jumping;
-        }
         else if (isHoldingKnife && playerController.IsMoving)
         {
             nextAnimation = PlayAnimation.KnifeWalk;

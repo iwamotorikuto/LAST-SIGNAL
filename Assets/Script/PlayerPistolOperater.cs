@@ -37,6 +37,7 @@ public class PlayerPistolOperater : MonoBehaviour
     [Header("--- エフェクト ---")]
     [SerializeField] private GameObject muzzleFlashPrefab;
     [SerializeField] private float flashLifetime = 0.1f;
+    [SerializeField] private PlayerRescueOperation rescueOperation;
 
     private float reloadTimer;
     private float shotTimer;
@@ -53,6 +54,8 @@ public class PlayerPistolOperater : MonoBehaviour
         if (weaponManager == null) weaponManager = FindObjectOfType<WeaponManager>();
 
         if (inventory == null) inventory = GetComponentInParent<PlayerInventory>();
+
+        if (rescueOperation == null) rescueOperation = GetComponentInParent<PlayerRescueOperation>();
 
         // Inspector に Project のプレハブ(アセット)が入っていても、シーン上のものに差し替える
         if (inventory == null || !inventory.gameObject.scene.IsValid())
@@ -77,6 +80,12 @@ public class PlayerPistolOperater : MonoBehaviour
         if (weaponManager == null || inventory == null || playerController == null) return;
 
         shotTimer += Time.deltaTime;
+
+        if (rescueOperation != null &&
+            rescueOperation.IsBusy)
+        {
+            return;
+        }
 
         if (isReloading)
         {
@@ -178,19 +187,21 @@ public class PlayerPistolOperater : MonoBehaviour
             return;
         }
 
-        if (muzzleFlashPrefab != null)
-        {
-            GameObject flash = Instantiate(
-                muzzleFlashPrefab,
-                muzzlePoint.position,
-                muzzlePoint.rotation,
-                muzzlePoint);
+        //if (muzzleFlashPrefab != null)
+        //{
+        //    GameObject flash = Instantiate(
+        //        muzzleFlashPrefab,
+        //        muzzlePoint.position,
+        //        muzzlePoint.rotation,
+        //        muzzlePoint);
 
-            Destroy(flash, flashLifetime);
-        }
+        //    Destroy(flash, flashLifetime);
+        //}
 
         // 狙った点に向かう向き(長さ1)。カメラが上下を向けば、弾も上下に飛ぶ
         Vector3 dir = GetAimDirection(muzzlePoint.position);
+
+        Debug.DrawRay( muzzlePoint.position,dir * 10f,Color.red,3f);
 
         GameObject bullet = Instantiate(
             bulletPrefab,

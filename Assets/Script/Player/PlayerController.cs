@@ -17,6 +17,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private float rotateSpeed = 100.0f;
     private PlayerStats stats;
     private CharacterController controller;
+    private PlayerRescueOperation rescueOperation;
     private Vector3 velocity;
     private bool wasGrounded;
     private bool wasMoving;
@@ -30,7 +31,6 @@ public class PlayerController : MonoBehaviour
     public bool IsCrouching { get; private set; }
     public bool IsRunning { get; private set; }
     public bool IsMoving { get; private set; }
-    public bool IsJumping { get; private set; }
     public bool IsStrafing { get; private set; }
 
     public GameObject Cube1;
@@ -39,6 +39,7 @@ public class PlayerController : MonoBehaviour
     {
         controller = GetComponent<CharacterController>();
         stats = GetComponent<PlayerStats>();
+        rescueOperation = GetComponent<PlayerRescueOperation>();
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
     }
@@ -46,9 +47,15 @@ public class PlayerController : MonoBehaviour
     private void Update()
     {
         // Update の先頭で
-        if (stats != null && stats.IsDead) return;
+        if (stats != null && stats.IsDead)return;
+
+        if (rescueOperation != null && rescueOperation.IsBusy)
+        {
+            return;
+        }
 
         //HandleStrafing();
+        RotateToCamera();
         HandleMovement();
         HandleSE();
         
@@ -101,6 +108,29 @@ public class PlayerController : MonoBehaviour
         wasGrounded = grounded;
         wasCrouching = IsCrouching;
     }
+    private void RotateToCamera()
+    {
+        if (!IsAiming) return;
+
+        Camera cam = Camera.main;
+        if (cam == null) return;
+
+        Vector3 lookDir = cam.transform.forward;
+
+        lookDir.y = 0f;
+
+        if (lookDir.sqrMagnitude <= 0.01f)
+            return;
+
+        Quaternion targetRot =
+            Quaternion.LookRotation(lookDir);
+
+        transform.rotation =
+            Quaternion.Slerp(
+                transform.rotation,
+                targetRot,
+                10f * Time.deltaTime);
+    }
     private void HandleMovement()
     {
         float moveX = 0f;
@@ -122,10 +152,6 @@ public class PlayerController : MonoBehaviour
             if (Mathf.Abs(leftStick.x) > 0.1f) moveX = leftStick.x;
             if (Mathf.Abs(leftStick.y) > 0.1f) moveZ = leftStick.y;
         }
-    
-        IsJumping = false;
-        bool jumpPressed = (kb != null && kb.spaceKey.wasPressedThisFrame) ||
-                           (pad != null && pad.buttonSouth.wasPressedThisFrame);
 
         IsMoving = Mathf.Abs(moveX) > 0.1f || Mathf.Abs(moveZ) > 0.1f;
 
@@ -152,6 +178,7 @@ public class PlayerController : MonoBehaviour
         {
             move = (transform.right * moveX + transform.forward * moveZ).normalized;
         }
+
        
         float lookDeltaX = 0f;
         Mouse mouse = Mouse.current;
@@ -188,12 +215,6 @@ public class PlayerController : MonoBehaviour
         if (isGrounded && velocity.y < 0)
         {
             velocity.y = -2f;
-        }
-        if (jumpPressed && controller.isGrounded)
-        {
-            velocity.y = Mathf.Sqrt(-2f * gravity * jumpHeight);
-            IsJumping = true;
-            Debug.Log("[ジャンプ実行！] 力を加えました。");
         }
         
         // 重力の適用

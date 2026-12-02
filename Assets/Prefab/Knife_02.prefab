@@ -25,13 +25,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7805995372361729601}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.5498949, y: -0.6707665, z: -0.47756955, w: 0.14005491}
-  m_LocalPosition: {x: 0.077, y: 0.177, z: 0.05}
+  m_LocalRotation: {x: 0.5866429, y: -0.6585615, z: -0.36202028, w: 0.30180815}
+  m_LocalPosition: {x: 0.045, y: 0.182, z: -0.003}
   m_LocalScale: {x: 0.45311993, y: 0.11946631, z: 0.11588998}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2307447954708052708}
-  m_LocalEulerAnglesHint: {x: -29.12, y: -125.285, z: -93.998}
+  m_LocalEulerAnglesHint: {x: -7.049, y: -124.052, z: -87.136}
 --- !u!65 &5209973610744758751
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -160,10 +160,14 @@ MonoBehaviour:
   attackInterval: 0.5
   knifeRange: 6
   knifeDamage: 10
-  attackPoint: {fileID: 6408819420998609800}
+  attackPoint: {fileID: 0}
+  forwardOffset: 1
+  heightOffset: 1
   enemyLayer:
     serializedVersion: 2
     m_Bits: 1
+  hitDelay: 0.25
+  useAnimationEvent: 0
   playerAnimation: {fileID: 0}
 --- !u!65 &-7705697979511028753
 BoxCollider:
@@ -180,7 +184,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
