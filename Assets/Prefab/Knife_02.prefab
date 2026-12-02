@@ -160,14 +160,11 @@ MonoBehaviour:
   attackInterval: 0.5
   knifeRange: 6
   knifeDamage: 10
+  weaponManager: {fileID: 0}
   attackPoint: {fileID: 0}
-  forwardOffset: 1
-  heightOffset: 1
   enemyLayer:
     serializedVersion: 2
     m_Bits: 1
-  hitDelay: 0.25
-  useAnimationEvent: 0
   playerAnimation: {fileID: 0}
 --- !u!65 &-7705697979511028753
 BoxCollider:

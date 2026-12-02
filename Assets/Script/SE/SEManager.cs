@@ -7,7 +7,6 @@ public enum SEType
     None,
     GunShot, // 弾が発射されたときのSE
     PlayerWalk, // プレイヤーが歩いたときのSE
-    PlayerJumpStart, // プレイヤーがジャンプを始めたときのSE
     PlayerJumpEnd, // プレイヤーが着地したときのSE
     PlayerDash, // プレイヤーがダッシュしたときのSE
     PlayerSquat, // プレイヤーがしゃがんだときのSE
