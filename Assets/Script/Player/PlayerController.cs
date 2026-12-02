@@ -18,6 +18,13 @@ public class PlayerController : MonoBehaviour
     private PlayerStats stats;
     private CharacterController controller;
     private Vector3 velocity;
+    private bool wasGrounded;
+    private bool wasMoving;
+    private bool wasRunning;
+    private bool wasCrouching;
+
+    [SerializeField] private float footstepInterval = 0.5f;
+    private float footstepTimer;
 
     public bool IsAiming { get; private set; }
     public bool IsCrouching { get; private set; }
@@ -41,10 +48,59 @@ public class PlayerController : MonoBehaviour
         // Update の先頭で
         if (stats != null && stats.IsDead) return;
 
-        HandleStrafing();
+        //HandleStrafing();
         HandleMovement();
+        HandleSE();
+        
     }
+    private void HandleSE()
+    {
+        bool grounded = controller.isGrounded;
 
+        // 着地
+        if (!wasGrounded && grounded)
+        {
+            SEManager.Instance?.PlaySE(SEType.PlayerJumpEnd, 0.2f);
+        }
+
+        // しゃがみ開始
+        if (!wasCrouching && IsCrouching)
+        {
+            SEManager.Instance?.PlaySE(SEType.PlayerSquat, 0.2f);
+        }
+
+        // 足音
+        if (grounded && IsMoving)
+        {
+            footstepTimer += Time.deltaTime;
+
+            float interval =
+                IsRunning
+                ? footstepInterval * 0.6f
+                : footstepInterval;
+
+            if (footstepTimer >= interval)
+            {
+                footstepTimer = 0f;
+
+                if (IsRunning)
+                {
+                    SEManager.Instance?.PlaySE(SEType.PlayerDash, 0.2f);
+                }
+                else
+                {
+                    SEManager.Instance?.PlaySE(SEType.PlayerWalk, 0.2f);
+                }
+            }
+        }
+        else
+        {
+            footstepTimer = 0f;
+        }
+
+        wasGrounded = grounded;
+        wasCrouching = IsCrouching;
+    }
     private void HandleMovement()
     {
         float moveX = 0f;
@@ -147,14 +203,14 @@ public class PlayerController : MonoBehaviour
         controller.Move(velocity * Time.deltaTime);
     }
 
-    private void HandleStrafing()
-    {
-        Keyboard kb = Keyboard.current;
-        Gamepad pad = Gamepad.current;
+    //private void HandleStrafing()
+    //{
+    //    Keyboard kb = Keyboard.current;
+    //    Gamepad pad = Gamepad.current;
 
-        IsStrafing = (kb != null && kb.iKey.isPressed) ||
-                     (pad != null && pad.buttonNorth.isPressed);
-    }
+    //    IsStrafing = (kb != null && kb.iKey.isPressed) ||
+    //                 (pad != null && pad.buttonNorth.isPressed);
+    //}
 
   
 }

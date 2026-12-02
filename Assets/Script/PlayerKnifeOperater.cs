@@ -1,10 +1,11 @@
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.InputSystem;
 using UnityEngine;
  
 /// <summary>
 /// ナイフ専用スクリプト
-/// Qキーでの攻撃、範囲判定、ダメージ処理を担当
+/// Qキー（BRボタン）での攻撃、範囲判定、ダメージ処理を担当
 /// </summary>
 public class PlayerKnifeOperater : MonoBehaviour
 {
@@ -33,7 +34,15 @@ public class PlayerKnifeOperater : MonoBehaviour
     {
         timeSinceLastAttack += Time.deltaTime;
 
-        if (Input.GetKeyDown(KeyCode.Q))
+        Keyboard kb = Keyboard.current;
+        Gamepad pad = Gamepad.current;
+
+        bool knifePressed =
+            (kb != null && kb.qKey.wasPressedThisFrame)
+            ||
+            (pad != null && pad.rightShoulder.wasPressedThisFrame);
+
+        if (knifePressed)
         {
             SwingKnife();
         }
@@ -45,7 +54,6 @@ public class PlayerKnifeOperater : MonoBehaviour
         if (playerAnimation != null && playerAnimation.IsAttacking)
         {
             Debug.Log("[Knife] 1. 斬撃中なので無視");
-            OnKnifeHit(); // ← 斬撃中でも、当たり判定は出す
             return;
         }
         if (timeSinceLastAttack < attackInterval)
