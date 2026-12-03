@@ -1,5 +1,9 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Assets/SE/PlayerSE/WalkSE.wav.meta
 guid: aef6b28bafed68446b521dd8572fd120
+========
+guid: 4a941b542de498046b61c1c2309f8989
+>>>>>>>> 2b901b14126394d02fed22cc7c4b46d9029d3801:Assets/SE/PlayerSE/SquatSE.wav.meta
 AudioImporter:
   externalObjects: {}
   serializedVersion: 7

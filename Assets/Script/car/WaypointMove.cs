@@ -1,7 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UIElements;
+using UnityEngine.Events;
 
 public class WaypointMove : MonoBehaviour
 {
@@ -11,12 +11,16 @@ public class WaypointMove : MonoBehaviour
     [SerializeField] private float turnSpeed = 5.0f;
     [SerializeField] private float arrivalDistance = 0.3f;
 
+    [SerializeField] private UnityEvent OnArrived;
+
     private int currentIndex = 0;
 
     //他のスクリプトから読むための情報
     public Vector3 CurrentVelocity { get; private set; }
     public float CurrentSpeed => CurrentVelocity.magnitude;
     public bool IsMoving => CurrentSpeed > 0.01f;
+
+    private bool isArrived = false;
 
     private void Update()
     {
@@ -32,6 +36,12 @@ public class WaypointMove : MonoBehaviour
         if(toTarget.magnitude <= arrivalDistance)
         {
             currentIndex++;
+
+            if(currentIndex >= waypoints.Length && !isArrived)
+            {
+                isArrived = true;
+                OnArrived.Invoke();
+            }
             return;
         }
         Rotate(toTarget);
