@@ -12,9 +12,6 @@ public class GoalManager : MonoBehaviour
     [Header("表示")]
     [SerializeField] private TextMeshProUGUI countText; //数字側のテキスト
 
-    [Header("延焼")]
-    [SerializeField] private HouseFireManager houseFireManager;//人数に応じて炎を追加
-
     [Header("クリア")]
     [SerializeField] private string clearSceneName = "GameClearScene"; //クリア画面のシーン
     [SerializeField] private float clearDelay      = 3.0f;             //クリア条件を満たしてから遷移するまでの時間
@@ -35,8 +32,6 @@ public class GoalManager : MonoBehaviour
 
         arrivedCount = Mathf.Min(arrivedCount + amount, requiredCount);
         UpdateText();
-
-        houseFireManager.BurnHouse(arrivedCount);
 
         if(arrivedCount >= requiredCount)
         {

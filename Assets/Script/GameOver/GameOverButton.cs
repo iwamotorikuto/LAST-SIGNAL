@@ -21,6 +21,15 @@ public class GameOverButton : MonoBehaviour
     public void OnClickTitle()
     {
         Time.timeScale = 1.0f;
-        SceneManager.LoadScene(titleSceneName);
+        
+        //フェード付きでタイトルに戻る
+        if(FadeManager.Instance != null)
+        {
+            FadeManager.Instance.LoadScene(titleSceneName);
+        }
+        else
+        {
+            SceneManager.LoadScene(titleSceneName);
+        }
     }
 }

@@ -143,12 +143,12 @@ public class ClearResultUI : MonoBehaviour
 
         if(FadeManager.Instance != null)
         {
-            FadeManager.Instance.LoadScene(sceneName);
+            FadeManager.Instance.LoadScene("TitleScene");
         }
         else
         {
             //ゲームシーンから直接再生している時の代わり
-            SceneManager.LoadScene(sceneName);
+            SceneManager.LoadScene("TitleScene");
         }
     }
 
