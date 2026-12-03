@@ -7,16 +7,35 @@ public class HouseFireManager : MonoBehaviour
     //燃やす順番に登録する
     [SerializeField] private GameObject[] fireObjects;
 
-    //救助人数を受け取って、その人数に対応する炎を追加
-    public void BurnHouse(int rescueCount)
+    [Header("時間")]
+    [SerializeField] private float startDelay = 90.0f; //火がつくまでの時間
+    [SerializeField] private float burnInterval = 180.0f; //2つ目以降の火が付くまでの間隔
+
+    private float timer;  //次の炎までの残り時間
+    private int nextIndex = 0; //次につける炎の番号
+
+    private void Start()
     {
-        //人数から配列の番号を計算
-        int index = rescueCount - 1;
+        //最初の炎の時間をセットする
+        timer = startDelay;
+    }
 
-        //番号が配列の範囲外なら何もしない
-        if (index < 0 || index >= fireObjects.Length) return;
+    private void Update()
+    {
+        //全て燃やし終わっても何もしない
+        if(nextIndex >= fireObjects.Length) return;
 
-        //対応する炎を表示
-        fireObjects[index].SetActive(true);
+        //残りの時間を減らす
+        timer -= Time.deltaTime;
+
+        //まだ残っているならつくまで待つ
+        if (timer > 0.0f) return;
+
+        //次の炎をつける
+        fireObjects[nextIndex].SetActive(true);
+        nextIndex++;
+
+        //次の炎までの時間をセットし直す
+        timer = burnInterval;
     }
 }
