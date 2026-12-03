@@ -9,7 +9,7 @@ public class PlayerAnimation : MonoBehaviour
     {
         Idle,
         Walk,
-        Run,
+        Running,
         Jumping,
         Die,
         KneelingDown,
@@ -125,7 +125,7 @@ public class PlayerAnimation : MonoBehaviour
         }
         else if (playerController.IsRunning)
         {
-            nextAnimation = PlayAnimation.Run;
+            nextAnimation = PlayAnimation.Running;
         }
         else if (playerController.IsMoving)
         {
@@ -227,7 +227,7 @@ public class PlayerAnimation : MonoBehaviour
         {
             case PlayAnimation.Idle: Fade("Idle"); break;
             case PlayAnimation.Walk: Fade("Walk"); break;
-            case PlayAnimation.Run: Fade("Run"); break;
+            case PlayAnimation.Running: Fade("Running"); break;
             case PlayAnimation.Jumping: Fade("Jumping"); break;
             case PlayAnimation.Die: Fade("Die"); break;
             case PlayAnimation.KneelingDown: Fade("Kneeling"); break;

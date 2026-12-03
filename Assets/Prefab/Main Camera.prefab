@@ -107,7 +107,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stickRotateSpeed: 150
   stickPitchSpeed: 100
-  Player: {fileID: 0}
+  Player: {fileID: 6911217686501577892, guid: 9c5f4784b2b145641aaac1aa07906d50, type: 3}
   rotateSpeed: 100
   pitchSpeed: 2
   minPitch: -15
