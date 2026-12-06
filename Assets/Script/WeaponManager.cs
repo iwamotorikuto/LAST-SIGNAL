@@ -13,7 +13,7 @@ public class WeaponManager : MonoBehaviour
 
     [Header("武器オブジェクト")]
     [SerializeField] private GameObject pistolObject;
-    [SerializeField] private GameObject knifeObject;
+    private GameObject knifeObject;
 
     [Header("武器スクリプト")]
     [SerializeField] private PlayerPistolOperater pistolOperater;

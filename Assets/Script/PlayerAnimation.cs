@@ -14,6 +14,10 @@ public class PlayerAnimation : MonoBehaviour
         Die,
         KneelingDown,
         Kneel,
+        LeftStrafeWalk,
+        RightStrafeWalk,
+        LeftRun,
+        RightRun,
         // --- ピストル構え中のアニメーションを追加 ---
         PistolIdle,
         PistolWalk,
@@ -88,7 +92,6 @@ public class PlayerAnimation : MonoBehaviour
             }
         }
         PlayAnimation nextAnimation = PlayAnimation.Idle;
-
         // 死亡
         if (playerstats != null && playerstats.IsDead)
         {
@@ -100,7 +103,7 @@ public class PlayerAnimation : MonoBehaviour
             }
             return;
         }
-
+       
         // 救助中
         if (playerRescueOperation != null && playerRescueOperation.IsRescuing)
         {
@@ -123,14 +126,29 @@ public class PlayerAnimation : MonoBehaviour
         {
             nextAnimation = PlayAnimation.KnifeWalk;
         }
-        else if (playerController.IsRunning)
+        if (playerController.IsRunning)
         {
-            nextAnimation = PlayAnimation.Running;
+            if (playerController.MoveX > 0.1f)
+                nextAnimation = PlayAnimation.RightRun;
+
+            else if (playerController.MoveX < -0.1f)
+                nextAnimation = PlayAnimation.LeftRun;
+
+            else
+                nextAnimation = PlayAnimation.Running;
         }
         else if (playerController.IsMoving)
         {
-            nextAnimation = PlayAnimation.Walk;
+            if (playerController.MoveX > 0.1f)
+                nextAnimation = PlayAnimation.RightStrafeWalk;
+
+            else if (playerController.MoveX < -0.1f)
+                nextAnimation = PlayAnimation.LeftStrafeWalk;
+
+            else
+                nextAnimation = PlayAnimation.Walk;
         }
+        
         else
         {
             nextAnimation = PlayAnimation.Idle;
@@ -141,6 +159,7 @@ public class PlayerAnimation : MonoBehaviour
             currentAnimation = nextAnimation;
             PlayAnim(currentAnimation);
         }
+        
     }
     /// <summary>
     /// 
@@ -183,45 +202,6 @@ public class PlayerAnimation : MonoBehaviour
     {
         Debug.Log("アニメーション切り替え: " + playAnimation.ToString());
 
-        // --- ピストル構え系アニメーションのときの生成・破棄処理 ---
-        //bool isPistolAnim = (playAnimation == PlayAnimation.PistolIdle ||
-        //                     playAnimation == PlayAnimation.PistolWalk ||
-        //                     playAnimation == PlayAnimation.PistolRun);
-
-        //if (isPistolAnim)
-        //{
-        //    // まだ銃が生成されていなければ、右手ボーンの子として生成する
-        //    if (spawnedWeapon == null && pistolPrefab != null && rightHandBone != null)
-        //    {
-        //        spawnedWeapon = Instantiate(pistolPrefab, rightHandBone);
-        //        spawnedWeapon.transform.localPosition = Vector3.zero;
-        //        spawnedWeapon.transform.localRotation = Quaternion.identity;
-        //    }
-        //}
-        //else
-        //{
-        //    // ピストル構え以外になったら、銃オブジェクトを消去する
-        //    if (spawnedWeapon != null)
-        //    {
-        //        Destroy(spawnedWeapon);
-        //    }
-        //}
-
-        //if (isHoldingKnife)
-        //{
-        //    if (spawnedKnife == null && knifePrefab != null && rightHandBone != null)
-        //    {
-        //        spawnedKnife = Instantiate(knifePrefab, rightHandBone);
-        //        spawnedKnife.transform.localPosition = Vector3.zero;
-        //        spawnedKnife.transform.localRotation = Quaternion.identity;
-        //    }
-        //}
-        //else if (spawnedKnife != null)
-        //{
-        //    Destroy(spawnedKnife);
-        //    spawnedWeapon = null;
-        //}
-
         // --- アニメーションの再生 ---
         switch (playAnimation)
         {
@@ -237,6 +217,10 @@ public class PlayerAnimation : MonoBehaviour
             case PlayAnimation.PistolRun: Fade("Pistol Run"); break;
             case PlayAnimation.SlashAdvance: Fade("SlashAdvance"); break;
             case PlayAnimation.KnifeWalk: Fade("KnifeWalk"); break;
+            case PlayAnimation.LeftStrafeWalk: Fade("Left Strafe Walk"); break;
+            case PlayAnimation.RightStrafeWalk: Fade("Right Strafe Walk"); break;
+            case PlayAnimation.LeftRun: Fade("Left Run"); break;
+            case PlayAnimation.RightRun: Fade("Right Run"); break;
         }
         
     }

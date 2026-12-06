@@ -17,11 +17,8 @@ public class PlayerPistolOperater : MonoBehaviour
     [SerializeField] private float bulletSpeed = 10f;
 
     [Header("--- 参照 ---")]
-    [SerializeField] private WeaponManager weaponManager;
     [SerializeField] private PlayerInventory inventory;
-    [SerializeField] private PlayerController playerController;
-    [SerializeField] private WeaponStats weaponStats;
-
+  
     [Header("--- 発射設定 ---")]
     [SerializeField] private GameObject bulletPrefab;
     [SerializeField] private Transform muzzlePoint;
@@ -38,6 +35,9 @@ public class PlayerPistolOperater : MonoBehaviour
     [SerializeField] private GameObject muzzleFlashPrefab;
     [SerializeField] private float flashLifetime = 0.1f;
     [SerializeField] private PlayerRescueOperation rescueOperation;
+    private WeaponManager weaponManager;
+    private PlayerController playerController;
+    private WeaponStats weaponStats;
 
     private float reloadTimer;
     private float shotTimer;

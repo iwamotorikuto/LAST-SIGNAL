@@ -26,13 +26,15 @@ public class PlayerController : MonoBehaviour
 
     [SerializeField] private float footstepInterval = 0.5f;
     private float footstepTimer;
-
+    public float MoveX { get; private set; }
+    public float MoveZ { get; private set; }
     public bool IsAiming { get; private set; }
     public bool IsCrouching { get; private set; }
     public bool IsRunning { get; private set; }
     public bool IsMoving { get; private set; }
     public bool IsStrafing { get; private set; }
 
+    
     public GameObject Cube1;
 
     private void Awake()
@@ -188,7 +190,10 @@ public class PlayerController : MonoBehaviour
             float rawDeltaX = mouse.delta.x.ReadValue();
             lookDeltaX = Mathf.Clamp(rawDeltaX, -50f, 50f) * 0.1f;
         }
-       
+
+        MoveX = moveX;
+        MoveZ = moveZ;
+
         if (pad != null)
         {
             Vector2 rightStick = pad.rightStick.ReadValue();
