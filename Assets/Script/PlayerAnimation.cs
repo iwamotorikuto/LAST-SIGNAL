@@ -60,10 +60,10 @@ public class PlayerAnimation : MonoBehaviour
         playerRescueOperation = GetComponent<PlayerRescueOperation>();
         playerstats = GetComponent<PlayerStats>();
     }
-
     void Update()
     {
-        if (playerController == null) return;
+        if (playerController == null)
+            return;
 
         bool aiming = playerController.IsAiming;
 
@@ -78,42 +78,59 @@ public class PlayerAnimation : MonoBehaviour
         }
 
         wasAiming = aiming;
-        // 斬撃中は他のアニメーションに切り替えない
+
+        // 攻撃中
         if (isAttacking)
         {
             attackTimer -= Time.deltaTime;
-            if (attackTimer <= 0.0f)
+
+            if (attackTimer <= 0f)
             {
-                isAttacking = false; 
+                isAttacking = false;
             }
             else
             {
                 return;
             }
         }
-        PlayAnimation nextAnimation = PlayAnimation.Idle;
+
         // 死亡
         if (playerstats != null && playerstats.IsDead)
         {
             if (currentAnimation != PlayAnimation.Die)
             {
-                isAttacking = false;
                 currentAnimation = PlayAnimation.Die;
                 PlayAnim(PlayAnimation.Die);
             }
+
             return;
         }
-       
-        // 救助中
-        if (playerRescueOperation != null && playerRescueOperation.IsRescuing)
+
+        PlayAnimation nextAnimation;
+
+        // 救助
+        if (playerRescueOperation != null &&
+            playerRescueOperation.IsRescuing)
         {
             nextAnimation = PlayAnimation.Kneel;
         }
-        else if (playerRescueOperation != null && playerRescueOperation.IsKneelingDown)
+        else if (playerRescueOperation != null &&
+                 playerRescueOperation.IsKneelingDown)
         {
             nextAnimation = PlayAnimation.KneelingDown;
         }
-        else if (playerController.IsAiming && !isHoldingKnife)
+
+        // ナイフ
+        else if (isHoldingKnife)
+        {
+            if (playerController.IsMoving)
+                nextAnimation = PlayAnimation.KnifeWalk;
+            else
+                nextAnimation = PlayAnimation.Idle;
+        }
+
+        // ピストル構え
+        else if (playerController.IsAiming)
         {
             if (playerController.IsRunning)
                 nextAnimation = PlayAnimation.PistolRun;
@@ -122,33 +139,30 @@ public class PlayerAnimation : MonoBehaviour
             else
                 nextAnimation = PlayAnimation.PistolIdle;
         }
-        else if (isHoldingKnife && playerController.IsMoving)
-        {
-            nextAnimation = PlayAnimation.KnifeWalk;
-        }
-        if (playerController.IsRunning)
+
+        // 通常ダッシュ
+        else if (playerController.IsRunning)
         {
             if (playerController.MoveX > 0.1f)
                 nextAnimation = PlayAnimation.RightRun;
-
             else if (playerController.MoveX < -0.1f)
                 nextAnimation = PlayAnimation.LeftRun;
-
             else
                 nextAnimation = PlayAnimation.Running;
         }
+
+        // 通常歩行
         else if (playerController.IsMoving)
         {
             if (playerController.MoveX > 0.1f)
                 nextAnimation = PlayAnimation.RightStrafeWalk;
-
             else if (playerController.MoveX < -0.1f)
                 nextAnimation = PlayAnimation.LeftStrafeWalk;
-
             else
                 nextAnimation = PlayAnimation.Walk;
         }
-        
+
+        // 待機
         else
         {
             nextAnimation = PlayAnimation.Idle;
@@ -159,7 +173,6 @@ public class PlayerAnimation : MonoBehaviour
             currentAnimation = nextAnimation;
             PlayAnim(currentAnimation);
         }
-        
     }
     /// <summary>
     /// 

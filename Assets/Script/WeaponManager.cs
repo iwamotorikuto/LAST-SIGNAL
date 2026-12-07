@@ -146,7 +146,15 @@ public class WeaponManager : MonoBehaviour
     private void Update()
     {
         Gamepad pad = Gamepad.current;
+        if (Input.GetKeyDown(KeyCode.Alpha1))
+        {
+            Debug.Log("ピストルに切替");
+        }
 
+        if (Input.GetKeyDown(KeyCode.Alpha2))
+        {
+            Debug.Log("ナイフに切替");
+        }
         if (Input.GetKeyDown(KeyCode.Alpha1) ||
             (pad != null && pad.dpad.left.wasPressedThisFrame))
         {
