@@ -1,19 +1,51 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.ComponentModel;
 
 public class NPCInteractTrigger : MonoBehaviour
 {
+    //ゾンビなどの攻撃などで救助が邪魔された時に、外から通知するためのイベント
+    public static event Action OnRescueInterrupted;
+
+    public static void  NotifyInterrupted()
+    {
+        OnRescueInterrupted?.Invoke();
+    }
+
     [Header("設定")]
     [SerializeField] private float interactRange = 2.0f; // 治療できる距離
+    [SerializeField] private float rescueTime = 5.0f;   // 治療にかかる時間
+    [SerializeField] private float decreaseSpeed = 1.0f; //中断中に減少する速さ
+
     private Transform playerTransform;
     private NPCDown npcDown;
+    private RescueGauge gauge;           //UI担当
+
+    private float progress;              //現在の進行度
+    private bool isRescuing;             //救助中かどうか
+    private bool isInterrupted;          //救助中に邪魔をされたかどうか
+
+    void OnEnable()
+    {
+        OnRescueInterrupted += CancelRescue;
+    }
+
+    void OnDisable()
+    {
+        OnRescueInterrupted -= CancelRescue;
+    }
+
 
     void Start()
     {
         // 同じNPCについている NPCDown を取得
         npcDown = GetComponent<NPCDown>();
+
+        //UIとカメラの取得
+        gauge = FindFirstObjectByType<RescueGauge>();
 
         // "Player" タグがついているオブジェクトを探す
         GameObject p = GameObject.FindWithTag("Player");
@@ -21,32 +53,92 @@ public class NPCInteractTrigger : MonoBehaviour
         {
             playerTransform = p.transform;
         }
-        else
-        {
-            Debug.LogWarning("プレイヤーのタグ（Player）が見つかりません！");
-        }
     }
 
     void Update()
     {
         // NPCコンポーネントがない、またはすでに起き上がっているなら何もしない
         if (npcDown == null || !npcDown.IsDown) return;
+        if (playerTransform == null) return;
+        
+        // プレイヤーとの距離を計算
+        float distance = Vector3.Distance(transform.position, playerTransform.position);
+        bool isInRange = distance <= interactRange;
 
-        if (playerTransform != null)
+        //Fキーが押されているかどうか
+        Keyboard keyboard = Keyboard.current;
+        bool isHolding = keyboard != null && keyboard.fKey.isPressed;
+
+        //Fキーを離した時と蘇生の邪魔をされたときは解除
+        if (!isHolding) isInterrupted = false;
+
+        if (isInRange && isHolding && !isInterrupted)
         {
-            // プレイヤーとの距離を計算
-            float distance = Vector3.Distance(transform.position, playerTransform.position);
-
-            // 範囲内にいて、Fキーが押されたら蘇生を実行
-            if (distance <= interactRange)
-            {
-                Keyboard kb = Keyboard.current;
-                if (kb != null && kb.fKey.wasPressedThisFrame)
-                {
-                    npcDown.Revive();
-                    Debug.Log("NPCを治療して蘇生させました！");
-                }
-            }
+            Rescuing();
         }
+        else
+        {
+            //救助中だったら
+            if(isRescuing) StopRescue();
+            DecreaseProgress();
+        }
+    }
+
+    //救助中の処理
+    private void Rescuing()
+    {
+        if(!isRescuing)
+        {
+            isRescuing = true;
+            if(gauge != null) gauge.Show();
+        }
+
+        progress += Time.deltaTime;
+        progress = Mathf.Clamp(progress, 0.0f, rescueTime);
+
+        if (gauge != null) gauge.SetGauge(progress / rescueTime, rescueTime - progress);
+
+        if(progress >= rescueTime)
+        {
+            Complete();
+        }
+    }
+
+    //中断の処理
+    private void StopRescue()
+    {
+        isRescuing = false;
+        if (gauge != null) gauge.Hide();
+    }
+
+    //中断中に進行度を減少させる処理
+    private void DecreaseProgress()
+    {
+        if(progress <= 0.0f) return;
+
+        progress -= decreaseSpeed * Time.deltaTime;
+        progress = Mathf.Max(progress, 0.0f);
+    }
+
+    //救助完了の処理
+    private void Complete()
+    {
+        StopRescue();
+        npcDown.Revive();
+    }
+
+    //救助中に邪魔された時。救助中のNPCが反応する
+    private void CancelRescue()
+    {
+        if (!isRescuing) return;
+
+        isInterrupted = true;
+        StopRescue();
+    }
+
+    //NPCを助けれたときにUIを元に戻す
+    void OnDestroy()
+    {
+        if (isRescuing) StopRescue();
     }
 }

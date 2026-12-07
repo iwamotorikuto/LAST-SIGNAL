@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
@@ -18,25 +19,24 @@ public class ZombiAI : MonoBehaviour
     [SerializeField] private float chaseRange = 10.0f;
     [SerializeField] private float attackRange = 2.0f;
 
+    [Header("徘徊設定")]
+    [SerializeField] private float wanderRadius = 5.0f;
+    [SerializeField] private float wanderWaitTime = 3.0f;
+
+    private float wanderTimer = 0.0f;
+    private bool isWandering = false;
+
     [Header("攻撃設定")]
     [SerializeField] private float attackCooldown = 1.0f;
-
-    // ★追加：攻撃力
     [SerializeField] private float attackDamage = 10.0f;
 
     private float attackTimer = 0.0f;
 
     [Header("攻撃判定")]
-    // ★追加：攻撃判定の大きさ
     [SerializeField] private float attackHitRadius = 1.0f;
-
-    // ★追加：攻撃判定の高さ
     [SerializeField] private float attackHitHeight = 1.0f;
-
-    // ★追加：ゾンビから前方への距離
     [SerializeField] private float attackHitForward = 1.2f;
 
-    // ★追加：1回の攻撃で既にダメージを与えたか
     private bool hasHitPlayer = false;
 
     [Header("参照")]
@@ -45,27 +45,27 @@ public class ZombiAI : MonoBehaviour
     [SerializeField] private NavMeshAgent agent;
     [SerializeField] private ZombiStates states;
 
-    // 現在の状態
     private ZombiState currentState;
 
     void Start()
     {
         currentState = ZombiState.Idle;
 
-        agent.isStopped = true;
+        agent.isStopped = false;
 
-        // 最初はIdle
         animator.SetInteger("State", 0);
         animator.CrossFade("Idle", 0.0f, 0);
+
+        // 最初の徘徊までの時間
+        wanderTimer = wanderWaitTime;
     }
 
     void Update()
     {
-        // 死亡中は処理しない
         if (currentState == ZombiState.Dead)
             return;
 
-        // HPが0なら即死亡
+        // HPが0なら死亡
         if (states != null && states.IsDead())
         {
             ChangeState(ZombiState.Dead);
@@ -75,7 +75,6 @@ public class ZombiAI : MonoBehaviour
         if (player == null)
             return;
 
-        // 攻撃クールタイム
         if (attackTimer > 0.0f)
         {
             attackTimer -= Time.deltaTime;
@@ -98,7 +97,7 @@ public class ZombiAI : MonoBehaviour
     }
 
     // =========================
-    // 待機
+    // 待機・徘徊
     // =========================
     void IdleUpdate()
     {
@@ -107,15 +106,86 @@ public class ZombiAI : MonoBehaviour
             player.position
         );
 
-        // プレイヤーが範囲内に入ったら即追跡
+        // プレイヤーが近づいたら追跡
         if (distance <= chaseRange)
         {
+            isWandering = false;
             ChangeState(ZombiState.Chase);
+            return;
+        }
+
+        // 徘徊処理
+        Wander();
+    }
+
+    // =========================
+    // 徘徊
+    // =========================
+    void Wander()
+    {
+        // 移動中かどうか
+        if (isWandering)
+        {
+            agent.isStopped = false;
+
+            // 目的地に到着したら停止
+            if (!agent.pathPending &&
+                agent.remainingDistance <= agent.stoppingDistance + 0.1f)
+            {
+                isWandering = false;
+                agent.isStopped = true;
+
+                wanderTimer = wanderWaitTime;
+
+                animator.SetInteger("State", 0);
+                animator.CrossFade("Idle", 0.1f, 0);
+            }
+
+            return;
+        }
+
+        // 待ち時間
+        wanderTimer -= Time.deltaTime;
+
+        if (wanderTimer <= 0.0f)
+        {
+            // ランダムな目的地を取得
+            Vector3 randomDirection =
+                Random.insideUnitSphere * wanderRadius;
+
+            randomDirection.y = 0.0f;
+
+            Vector3 targetPosition =
+                transform.position + randomDirection;
+
+            NavMeshHit hit;
+
+            // NavMesh上の目的地を探す
+            if (NavMesh.SamplePosition(
+                targetPosition,
+                out hit,
+                wanderRadius,
+                NavMesh.AllAreas))
+            {
+                agent.isStopped = false;
+
+                agent.SetDestination(hit.position);
+
+                isWandering = true;
+
+                animator.SetInteger("State", 1);
+                animator.CrossFade("Walk", 0.1f, 0);
+            }
+            else
+            {
+                // 目的地が見つからなければ再抽選
+                wanderTimer = 1.0f;
+            }
         }
     }
 
     // =========================
-    // 追従
+    // 追跡
     // =========================
     void ChaseUpdate()
     {
@@ -124,21 +194,24 @@ public class ZombiAI : MonoBehaviour
             player.position
         );
 
-        // プレイヤーが範囲外に出たら即待機
+        // プレイヤーが範囲外に出たら徘徊に戻る
         if (distance > chaseRange)
         {
+            isWandering = false;
+            wanderTimer = wanderWaitTime;
+
             ChangeState(ZombiState.Idle);
             return;
         }
 
-        // 攻撃範囲に入ったら即攻撃
+        // 攻撃範囲に入ったら攻撃
         if (distance <= attackRange && attackTimer <= 0.0f)
         {
             ChangeState(ZombiState.Attack);
             return;
         }
 
-        // プレイヤーを追従
+        // プレイヤーを追跡
         agent.isStopped = false;
         agent.SetDestination(player.position);
     }
@@ -148,10 +221,8 @@ public class ZombiAI : MonoBehaviour
     // =========================
     void AttackUpdate()
     {
-        // 移動停止
         agent.isStopped = true;
 
-        // プレイヤーの方向を向く
         Vector3 direction = player.position - transform.position;
         direction.y = 0.0f;
 
@@ -160,7 +231,6 @@ public class ZombiAI : MonoBehaviour
             transform.rotation = Quaternion.LookRotation(direction);
         }
 
-        // 攻撃アニメーションが終わったか確認
         AnimatorStateInfo stateInfo =
             animator.GetCurrentAnimatorStateInfo(0);
 
@@ -175,39 +245,36 @@ public class ZombiAI : MonoBehaviour
                 player.position
             );
 
-            // まだ追跡範囲内なら即Walk
             if (distance <= chaseRange)
             {
                 ChangeState(ZombiState.Chase);
             }
             else
             {
+                isWandering = false;
+                wanderTimer = wanderWaitTime;
                 ChangeState(ZombiState.Idle);
             }
         }
     }
 
     // =========================
-    // 攻撃が当たった瞬間
+    // 攻撃判定
     // =========================
     public void AttackHit()
     {
-        // Attack状態じゃなければ何もしない
         if (currentState != ZombiState.Attack)
             return;
 
-        // この攻撃ですでにダメージを与えていたら何もしない
         if (hasHitPlayer)
             return;
 
-        // 攻撃判定の位置
         Vector3 hitPosition =
             transform.position +
             transform.forward * attackHitForward;
 
         hitPosition.y += attackHitHeight;
 
-        // 攻撃判定の範囲内にあるColliderを取得
         Collider[] hitColliders = Physics.OverlapSphere(
             hitPosition,
             attackHitRadius
@@ -215,17 +282,13 @@ public class ZombiAI : MonoBehaviour
 
         foreach (Collider hitCollider in hitColliders)
         {
-            // PlayerStatsを探す
             PlayerStats playerStats =
                 hitCollider.GetComponentInParent<PlayerStats>();
 
-            // PlayerStatsが見つかった
             if (playerStats != null)
             {
-                // プレイヤーにダメージ
                 playerStats.TakeDamage(attackDamage);
 
-                // 1回の攻撃では1回だけ
                 hasHitPlayer = true;
 
                 Debug.Log(
@@ -252,62 +315,43 @@ public class ZombiAI : MonoBehaviour
 
         switch (currentState)
         {
-            // =========================
-            // Idle
-            // =========================
             case ZombiState.Idle:
 
                 agent.isStopped = true;
 
                 animator.SetInteger("State", 0);
-
                 animator.CrossFade("Idle", 0.0f, 0);
 
                 break;
 
-
-            // =========================
-            // Chase
-            // =========================
             case ZombiState.Chase:
 
                 agent.isStopped = false;
 
                 animator.SetInteger("State", 1);
-
                 animator.CrossFade("Walk", 0.0f, 0);
 
                 break;
 
-
-            // =========================
-            // Attack
-            // =========================
             case ZombiState.Attack:
 
                 agent.isStopped = true;
 
-                // ★追加
-                // 新しい攻撃なのでダメージ判定をリセット
                 hasHitPlayer = false;
 
                 animator.SetInteger("State", 2);
-
                 animator.CrossFade("Attack", 0.0f, 0);
 
                 break;
 
-
-            // =========================
-            // Dead
-            // =========================
             case ZombiState.Dead:
+
+                isWandering = false;
 
                 agent.isStopped = true;
                 agent.enabled = false;
 
                 animator.SetInteger("State", 3);
-
                 animator.CrossFade("Die", 0.0f, 0);
 
                 break;
