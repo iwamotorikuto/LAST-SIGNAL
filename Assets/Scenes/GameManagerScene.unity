@@ -3218,8 +3218,8 @@ Transform:
   m_GameObject: {fileID: 497004535}
   serializedVersion: 2
   m_LocalRotation: {x: -0.6308119, y: 0.31949395, z: -0.31949383, w: 0.630812}
-  m_LocalPosition: {x: 0.39, y: -0.12, z: 0.02}
-  m_LocalScale: {x: 2.2862008, y: 10, z: 2.3512082}
+  m_LocalPosition: {x: -0.067, y: 0.039, z: 0.02}
+  m_LocalScale: {x: 0.02, y: 10, z: 2.3512082}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 846640535}
@@ -5732,7 +5732,7 @@ GameObject:
   - component: {fileID: 846640535}
   - component: {fileID: 846640534}
   m_Layer: 8
-  m_Name: Capsule
+  m_Name: GoalPointCapsule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5911,7 +5911,7 @@ RectTransform:
   m_GameObject: {fileID: 849377445}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.5, y: 0.4, z: 1}
+  m_LocalScale: {x: 1, y: 0.8, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2010384232}
@@ -7883,7 +7883,7 @@ RectTransform:
   m_GameObject: {fileID: 1047298659}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.8, y: 0.8, z: 1}
+  m_LocalScale: {x: 1.5, y: 1.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2010384232}
@@ -8610,7 +8610,7 @@ Transform:
   m_GameObject: {fileID: 1114884831}
   serializedVersion: 2
   m_LocalRotation: {x: -0.018038766, y: -0.00006088528, z: 0.0106216, w: 0.99978095}
-  m_LocalPosition: {x: -0.014413857, y: 0, z: -0.11685608}
+  m_LocalPosition: {x: 0.13, y: 0, z: -0.11}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -9850,10 +9850,6 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1414636564}
     - target: {fileID: 7901645403937813162, guid: b7ca967146e474b4cbe3cc5225500de5, type: 3}
-      propertyPath: animator
-      value: 
-      objectReference: {fileID: 1501396523}
-    - target: {fileID: 7901645403937813162, guid: b7ca967146e474b4cbe3cc5225500de5, type: 3}
       propertyPath: goalPoint
       value: 
       objectReference: {fileID: 497004536}
@@ -9868,10 +9864,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 9113630829801727432, guid: b7ca967146e474b4cbe3cc5225500de5, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1501396518}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b7ca967146e474b4cbe3cc5225500de5, type: 3}
 --- !u!1 &1240722599 stripped
 GameObject:
@@ -11049,7 +11042,7 @@ RectTransform:
   m_GameObject: {fileID: 1420965667}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.5, y: 0.4, z: 1}
+  m_LocalScale: {x: 1, y: 0.8, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2010384232}
@@ -11347,31 +11340,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.028071307, y: 0.028071297, z: 0.031487945}
   m_Center: {x: 0.0000009383075, y: 5.220581e-17, z: -0.0036735376}
---- !u!1 &1501396517 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 9113630829801727432, guid: b7ca967146e474b4cbe3cc5225500de5, type: 3}
-  m_PrefabInstance: {fileID: 1239741298}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &1501396518
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1501396517}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c21032dd33858ee4a97df4692d30fe37, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  interactRange: 2
-  rescueTime: 5
-  decreaseSpeed: 1
---- !u!95 &1501396523 stripped
-Animator:
-  m_CorrespondingSourceObject: {fileID: 7545623606990195495, guid: b7ca967146e474b4cbe3cc5225500de5, type: 3}
-  m_PrefabInstance: {fileID: 1239741298}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1511248605 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6226887274691769495, guid: 9fc916b6592aeda4cad4ff86f0e87636, type: 3}
@@ -14996,6 +14964,7 @@ PrefabInstance:
     - {fileID: 8620141347164565443, guid: 9fc916b6592aeda4cad4ff86f0e87636, type: 3}
     - {fileID: 4926041294125672096, guid: 9fc916b6592aeda4cad4ff86f0e87636, type: 3}
     - {fileID: 7289315255917085916, guid: 9fc916b6592aeda4cad4ff86f0e87636, type: 3}
+    - {fileID: 2207888973382676713, guid: 9fc916b6592aeda4cad4ff86f0e87636, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 2202114461552282997, guid: 9fc916b6592aeda4cad4ff86f0e87636, type: 3}
       insertIndex: -1

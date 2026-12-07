@@ -6,8 +6,6 @@ using UnityEngine.SceneManagement;
 
 public class LoadingManager : MonoBehaviour
 {
-    [Header("UI")]
-    public Slider progressBar;
 
     [Header("霧・暗転演出")]
     [SerializeField] private Light directionalLight;
@@ -15,6 +13,9 @@ public class LoadingManager : MonoBehaviour
     [SerializeField] private float startFogDensity = 0.02f;
     [SerializeField] private float endFogDensity = 0.05f;
     [SerializeField] private float darkenDuration = 5.0f;
+
+    [Header("文字演出")]
+    [SerializeField] private TextFade textFade; //ロード中に出す文字
 
     private float initialLightIntensity;
     private float initialAmbientIntensity;
@@ -30,7 +31,8 @@ public class LoadingManager : MonoBehaviour
             yield return null;
         }
 
-        progressBar.value = 0.0f;
+        //文字のフェードを開始
+        StartCoroutine(textFade.FadeInOut());
 
         yield return StartCoroutine(LoadSceneAsync());
     }
@@ -67,7 +69,6 @@ public class LoadingManager : MonoBehaviour
         while (!operation.isDone)
         {
             float progress = Mathf.Clamp01(operation.progress / 0.9f);
-            progressBar.value = progress;
 
             if (progress >= 1.0f)
             {
