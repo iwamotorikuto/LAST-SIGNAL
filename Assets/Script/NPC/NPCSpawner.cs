@@ -11,10 +11,11 @@ public class NPCSpawner : MonoBehaviour
     [SerializeField] private Transform player;       //プレイヤー
     [SerializeField] private Transform goalPoint;    //ゴール地点
 
-    [Header("範囲")]
-    [SerializeField] private Transform spawnArea;     //範囲を決める空のオブジェクト
-    [SerializeField] private int maxTry = 10;
-    [SerializeField] private float sampleDistance = 10.0f;  //NavMeshを探す距離
+    [Header("スポーン地点")]
+    [SerializeField] private Transform[] spawnPoints;              //スポーンをさせたところの位置
+    [SerializeField] private float minDistanceFromPlayer =  15.0f; //プレイヤーの視野角内では出現させない
+    [SerializeField] private int maxTry = 10;                      //地点選びを何回やり直すか
+    [SerializeField] private float sampleDistance = 2.0f;          //NavMeshを探す距離
 
     [Header("建物")]
     [SerializeField] private LayerMask buildingMask;   //建物のレイヤー
@@ -24,20 +25,25 @@ public class NPCSpawner : MonoBehaviour
     [SerializeField] private float lifeTime = 10.0f;   //助けられなかった場合の消えるまでの秒数
     [SerializeField] private float rescueDistance = 3.0f;  //プレイヤーが近づいた距離に応じて助けたかどうかを決める
 
-    [Header("デバック")]
-    [SerializeField] private bool showArea = true;     //Sceneビューに範囲を表示する
+    [Header("ミニマップ")]
+    [SerializeField] private GameObject miniMapRipplePrefab; //ミニマップに出す波紋
+    [SerializeField] private float iconHegiht = 10.0f;        //波紋を置く高さ
 
     [Header("スポーン間隔")]
     [SerializeField] private float spawnInterval = 10.0f; //何秒おきにスポーンするか
     [SerializeField] private bool spawnAtStart = true;    //開始直後にも1体出すか
 
-    private float spawnTimer; //経過時間
-    private GameObject currentNpc;
+    [Header("デバック")]
+    [SerializeField] private bool showPoints = true;     //Sceneビューに範囲を表示する
+
+    private float spawnTimer;      //経過時間
+    private GameObject currentNpc; //今のNPC
+    private int lastIndex = -1;    //直前に使った地点
 
 
     void Start()
     {
-        if(npcPrefab == null || spawnArea == null)
+        if(!CanSpawn())
         {
             return;
         }
@@ -50,9 +56,15 @@ public class NPCSpawner : MonoBehaviour
 
     void Update()
     {
-        if (npcPrefab == null || spawnArea == null) return;
+        if (!CanSpawn())
+        {
+            return;
+        }
 
-        if (currentNpc != null) return;
+        if (currentNpc != null)
+        {
+            return;
+        }
 
         //時間を数えて、間隔が来たらスポーンする
         spawnTimer += Time.deltaTime;
@@ -63,24 +75,38 @@ public class NPCSpawner : MonoBehaviour
         }
     }
 
+    private bool CanSpawn()
+    {
+        return npcPrefab != null && player != null && spawnPoints != null && spawnPoints.Length > 0;
+    }
+
     private void SpawnOne()
     {
         for (int i = 0; i < maxTry; i++)
         {
-            //枠の中のランダムな位置に出現(-0.5～0.5が枠の端から端)
-            Vector3 localPos = new Vector3(Random.Range(-0.5f, 0.5f), 0.0f, Random.Range(-0.5f, 0.5f));
-            Vector3 randomPos = spawnArea.TransformPoint(localPos);
+            //固定の地点の中からランダムで1つ選ぶ
+            int index = Random.Range(0, spawnPoints.Length);
 
-
-            //NavMesh上を歩けるかの確認
-            if (!NavMesh.SamplePosition(randomPos, out NavMeshHit hit, sampleDistance, NavMesh.AllAreas))
+            //直前と同じ位置は避ける
+            if(index == lastIndex && spawnPoints.Length > 1)
             {
                 continue;
             }
 
-            //NavMeshでずれた位置が枠の中に収まっているかを確認
-            Vector3 localHit = spawnArea.InverseTransformPoint(hit.position);
-            if (Mathf.Abs(localHit.x) > 0.5f || Mathf.Abs(localHit.z) > 0.5f)
+            Transform point = spawnPoints[index];
+            if(point == null)
+            {
+                continue;
+            }
+
+            //プレイヤーに近い地点では出現させない
+            if (Vector3.Distance(point.position,player.position) < minDistanceFromPlayer)
+            {
+                continue;
+            }
+
+            //NavMesh上を歩けるかの確認
+            if (!NavMesh.SamplePosition(point.position, out NavMeshHit hit, sampleDistance, NavMesh.AllAreas))
             {
                 continue;
             }
@@ -91,7 +117,9 @@ public class NPCSpawner : MonoBehaviour
             {
                 continue;
             }
-            currentNpc = Instantiate(npcPrefab, hit.position, Quaternion.identity, transform);
+
+            currentNpc = Instantiate(npcPrefab, hit.position, point.rotation, transform);
+            lastIndex = index;
 
             //寿命を管理するスクリプトを付けて、必要な情報を渡す
             NPCLifeTime life = currentNpc.AddComponent<NPCLifeTime>();
@@ -103,18 +131,44 @@ public class NPCSpawner : MonoBehaviour
             {
                 follow.Init(player, goalPoint);
             }
+
+            AddMiniMapRipple(currentNpc);
             return;
         }
+    }
+
+    //NPCが出現した際に、ミニマップで生体反応のレーダーを出す
+    private void AddMiniMapRipple(GameObject npc)
+    {
+        if(miniMapRipplePrefab == null)
+        {
+            return;
+        }
+
+        GameObject ripple = Instantiate(miniMapRipplePrefab, npc.transform);
+        ripple.transform.localPosition = Vector3.up * iconHegiht;
     }
 
     //選択中だけ、Sceneビューに枠を表示する
     private void OnDrawGizmosSelected()
     {
-        if (spawnArea == null) return;
+        if (!showPoints || spawnPoints == null)
+        {
+            return;
+        }
 
         Gizmos.color = Color.green;
-        Gizmos.matrix = spawnArea.localToWorldMatrix;
-        Gizmos.DrawWireCube(Vector3.zero, new Vector3(1.0f, 0.1f, 1.0f));
+        foreach (Transform point in spawnPoints)
+        {
+            if(point == null)
+            {
+                continue;
+            }
+
+            Gizmos.DrawWireCube(Vector3.zero, new Vector3(1.0f, 0.1f, 1.0f));
+        }
+
+        
     }
 
 

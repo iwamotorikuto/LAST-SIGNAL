@@ -2952,6 +2952,37 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.023722464, y: 0.021059431, z: 0.3003065}
   m_Center: {x: 0.00042175228, y: -0.000043863427, z: -0.14015326}
+--- !u!1 &452009723
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 452009724}
+  m_Layer: 8
+  m_Name: NPCSpawn (3)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &452009724
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 452009723}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 101.41, y: 18.67, z: 50.14}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &455793189
 GameObject:
   m_ObjectHideFlags: 0
@@ -5130,6 +5161,66 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.1469008, y: 2.1040077, z: 0.12236075}
   m_Center: {x: -0.5734491, y: 1.0520039, z: 0.061165117}
+--- !u!1 &791599707
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 791599708}
+  - component: {fileID: 791599710}
+  - component: {fileID: 791599709}
+  m_Layer: 0
+  m_Name: VisualScripting SceneVariables
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &791599708
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 791599707}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1239741299}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &791599709
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 791599707}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 765181c9ef4b24d32a4f7cbd2ef370dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &791599710
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 791599707}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e741851cba3ad425c91ecf922cc6b379, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _data:
+    _json: '{"declarations":{"Kind":"Object","collection":{"$content":[],"$version":"A"},"$version":"A"}}'
+    _objectReferences: []
 --- !u!1 &797161234
 GameObject:
   m_ObjectHideFlags: 0
@@ -7771,6 +7862,37 @@ Light:
   m_UseViewFrustumForShadowCasterCull: 1
   m_ShadowRadius: 0
   m_ShadowAngle: 0
+--- !u!1 &1013501558
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1013501559}
+  m_Layer: 8
+  m_Name: NPCSpawn (4)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1013501559
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1013501558}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 90.55, y: 9.87, z: 21.79}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1023201214
 GameObject:
   m_ObjectHideFlags: 0
@@ -7830,6 +7952,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1681923357225672993, guid: 9fc916b6592aeda4cad4ff86f0e87636, type: 3}
   m_PrefabInstance: {fileID: 1923544377}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1035603409
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1035603410}
+  m_Layer: 8
+  m_Name: NPCSpawn
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1035603410
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1035603409}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 176.67, y: 9.87, z: -20.44}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1036317867 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 532890386535834289, guid: 9fc916b6592aeda4cad4ff86f0e87636, type: 3}
@@ -9452,6 +9605,37 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1203470704}
   m_CullTransparentMesh: 1
+--- !u!1 &1205563426
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1205563427}
+  m_Layer: 8
+  m_Name: NPCSpawn (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1205563427
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1205563426}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 148.63, y: 9.87, z: 10.07}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1213389186
 GameObject:
   m_ObjectHideFlags: 0
@@ -9863,9 +10047,17 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 1160857715857401942, guid: b7ca967146e474b4cbe3cc5225500de5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 791599708}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b7ca967146e474b4cbe3cc5225500de5, type: 3}
+--- !u!4 &1239741299 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1160857715857401942, guid: b7ca967146e474b4cbe3cc5225500de5, type: 3}
+  m_PrefabInstance: {fileID: 1239741298}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1240722599 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5571581705308155543, guid: 9fc916b6592aeda4cad4ff86f0e87636, type: 3}
@@ -10226,37 +10418,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.032392226, y: 0.015942307, z: 0.006140991}
   m_Center: {x: -0.009843912, y: 0.0017154871, z: -0.0069418317}
---- !u!1 &1314364153
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1314364154}
-  m_Layer: 0
-  m_Name: NPCSpaenArea
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1314364154
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1314364153}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 152.3, y: 10.01, z: 30.5}
-  m_LocalScale: {x: 50, y: 10, z: 100}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1317680840
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10989,6 +11150,37 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1415493377}
   m_CullTransparentMesh: 1
+--- !u!1 &1418000253
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1418000254}
+  m_Layer: 8
+  m_Name: NPCSpawn (2)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1418000254
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1418000253}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 133.06, y: 9.87, z: 51.49}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1420334317 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5650586674081996204, guid: 9fc916b6592aeda4cad4ff86f0e87636, type: 3}
@@ -12531,7 +12723,13 @@ MonoBehaviour:
   npcPrefab: {fileID: 9113630829801727432, guid: b7ca967146e474b4cbe3cc5225500de5, type: 3}
   player: {fileID: 1414636564}
   goalPoint: {fileID: 497004536}
-  spawnArea: {fileID: 1314364154}
+  spawnPoints:
+  - {fileID: 1035603410}
+  - {fileID: 1205563427}
+  - {fileID: 1418000254}
+  - {fileID: 452009724}
+  - {fileID: 1013501559}
+  minDistanceFromPlayer: 15
   maxTry: 10
   sampleDistance: 10
   buildingMask:
@@ -12540,9 +12738,11 @@ MonoBehaviour:
   checkRadius: 0.5
   lifeTime: 10
   rescueDistance: 5
-  showArea: 1
+  miniMapRipplePrefab: {fileID: 4310312900594323062, guid: 6ffb344dadb3fa141b0609b8643ca37b, type: 3}
+  iconHegiht: 10
   spawnInterval: 10
   spawnAtStart: 1
+  showPoints: 1
 --- !u!4 &1727495155
 Transform:
   m_ObjectHideFlags: 0
@@ -17603,7 +17803,6 @@ SceneRoots:
   - {fileID: 671553707}
   - {fileID: 631239124}
   - {fileID: 1727495155}
-  - {fileID: 1314364154}
   - {fileID: 816637672}
   - {fileID: 1199900224}
   - {fileID: 99559209}
@@ -17613,3 +17812,8 @@ SceneRoots:
   - {fileID: 76131154}
   - {fileID: 902020364}
   - {fileID: 1239741298}
+  - {fileID: 1035603410}
+  - {fileID: 1205563427}
+  - {fileID: 1418000254}
+  - {fileID: 452009724}
+  - {fileID: 1013501559}
