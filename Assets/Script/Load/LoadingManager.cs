@@ -26,7 +26,7 @@ public class LoadingManager : MonoBehaviour
         SetupInitialFogAndLight();
 
         //ロード画面へのフェードインを待つ
-        while (FadeManager.Instance.IsFading)
+        while (FadeManager.Instance != null && FadeManager.Instance.IsFading)
         {
             yield return null;
         }
@@ -47,7 +47,7 @@ public class LoadingManager : MonoBehaviour
         RenderSettings.fogColor = startFogColor;
         RenderSettings.fogDensity = startFogDensity;
 
-        initialLightIntensity = RenderSettings.ambientIntensity;
+        initialAmbientIntensity = RenderSettings.ambientIntensity;
 
         if(targetCamera != null)
         {
@@ -79,11 +79,18 @@ public class LoadingManager : MonoBehaviour
                 yield return StartCoroutine(DarkenWithFog());
 
                 //最後にUIのフェードをで完全に暗くする
-                yield return FadeManager.Instance.FadeOut();
+                if(FadeManager.Instance != null)
+                {
+                    yield return FadeManager.Instance.FadeOut();
+                }
 
                 operation.allowSceneActivation = true;
 
-                FadeManager.Instance.StartCoroutine(FadeManager.Instance.FadeIn()); //切り替え後に明るく戻す
+                if(FadeManager.Instance != null)
+                {
+                    FadeManager.Instance.StartCoroutine(FadeManager.Instance.FadeIn()); //切り替え後に明るく戻す
+                }
+               
             }
             yield return null;
         }
@@ -112,7 +119,7 @@ public class LoadingManager : MonoBehaviour
 
             if(directionalLight != null)
             {
-                directionalLight.intensity = Mathf.Lerp(initialAmbientIntensity, 0.0f, t);
+                directionalLight.intensity = Mathf.Lerp(initialLightIntensity, 0.0f, t);
             }
 
             yield return null;
