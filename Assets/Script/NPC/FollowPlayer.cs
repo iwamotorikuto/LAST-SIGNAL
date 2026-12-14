@@ -19,7 +19,7 @@ public class FollowPlayer : MonoBehaviour
     [SerializeField] private float updateInterval = 0.2f; //プレイヤーの位置確認
 
     [Header("ゴール")]
-    [SerializeField] private float goalDistance = 1.5f;   //ここまで来たらお辞儀
+    [SerializeField] private float goalDistance = 25.0f;   //ここまで来たらお辞儀
     [SerializeField] private float vanishDelay = 2.0f;    //お辞儀をしてから消えるまでの時間
 
     [Header("アニメーション")]

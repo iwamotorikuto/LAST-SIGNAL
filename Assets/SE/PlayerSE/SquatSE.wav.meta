@@ -1,5 +1,9 @@
 fileFormatVersion: 2
+<<<<<<<< HEAD:Assets/SE/PlayerSE/SquatSE.wav.meta
 guid: 4a941b542de498046b61c1c2309f8989
+========
+guid: 83ed07c8048f6ea4d932e62b6be06492
+>>>>>>>> 2b901b14126394d02fed22cc7c4b46d9029d3801:Assets/SE/PlayerSE/DashSE.wav.meta
 AudioImporter:
   externalObjects: {}
   serializedVersion: 7

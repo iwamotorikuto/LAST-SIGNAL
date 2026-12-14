@@ -10,6 +10,9 @@ public class NPCLifeTime : MonoBehaviour
     private float timer;          //経過時間
     private bool rescued;         //助けられたかどうか
 
+    public bool IsRescued => rescued;    //助けられたかどうか(ミニマップ用)
+    public float RemainingTime => lifeTime - timer; //残り時間(ミニマップ用)
+
     public void Init(Transform playerTransform, float time, float distance)
     {
         player = playerTransform;
