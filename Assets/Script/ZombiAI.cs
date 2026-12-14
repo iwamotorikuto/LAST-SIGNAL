@@ -39,6 +39,13 @@ public class ZombiAI : MonoBehaviour
 
     private bool hasHitPlayer = false;
 
+    [Header("発見時SE")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip discoveryGroan;
+
+    // うめき声を再生したか
+    private bool hasPlayedDetectionGroan = false;
+
     [Header("参照")]
     [SerializeField] private Transform player;
     [SerializeField] private Animator animator;
@@ -110,6 +117,10 @@ public class ZombiAI : MonoBehaviour
         if (distance <= chaseRange)
         {
             isWandering = false;
+
+            // 発見時のうめき声
+            PlayDetectionSE();
+
             ChangeState(ZombiState.Chase);
             return;
         }
@@ -123,12 +134,10 @@ public class ZombiAI : MonoBehaviour
     // =========================
     void Wander()
     {
-        // 移動中かどうか
         if (isWandering)
         {
             agent.isStopped = false;
 
-            // 目的地に到着したら停止
             if (!agent.pathPending &&
                 agent.remainingDistance <= agent.stoppingDistance + 0.1f)
             {
@@ -144,12 +153,10 @@ public class ZombiAI : MonoBehaviour
             return;
         }
 
-        // 待ち時間
         wanderTimer -= Time.deltaTime;
 
         if (wanderTimer <= 0.0f)
         {
-            // ランダムな目的地を取得
             Vector3 randomDirection =
                 Random.insideUnitSphere * wanderRadius;
 
@@ -160,7 +167,6 @@ public class ZombiAI : MonoBehaviour
 
             NavMeshHit hit;
 
-            // NavMesh上の目的地を探す
             if (NavMesh.SamplePosition(
                 targetPosition,
                 out hit,
@@ -178,7 +184,6 @@ public class ZombiAI : MonoBehaviour
             }
             else
             {
-                // 目的地が見つからなければ再抽選
                 wanderTimer = 1.0f;
             }
         }
@@ -194,11 +199,14 @@ public class ZombiAI : MonoBehaviour
             player.position
         );
 
-        // プレイヤーが範囲外に出たら徘徊に戻る
+        // プレイヤーを見失ったら徘徊に戻る
         if (distance > chaseRange)
         {
             isWandering = false;
             wanderTimer = wanderWaitTime;
+
+            // うめき声の再生フラグをリセット
+            hasPlayedDetectionGroan = false;
 
             ChangeState(ZombiState.Idle);
             return;
@@ -253,8 +261,31 @@ public class ZombiAI : MonoBehaviour
             {
                 isWandering = false;
                 wanderTimer = wanderWaitTime;
+
+                // プレイヤーを見失ったのでリセット
+                hasPlayedDetectionGroan = false;
+
                 ChangeState(ZombiState.Idle);
             }
+        }
+    }
+
+    // =========================
+    // 発見時SE
+    // =========================
+    private void PlayDetectionSE()
+    {
+        // すでに再生していたら何もしない
+        if (hasPlayedDetectionGroan)
+            return;
+
+        hasPlayedDetectionGroan = true;
+
+        if (audioSource != null && discoveryGroan != null)
+        {
+            audioSource.PlayOneShot(discoveryGroan);
+
+            Debug.Log("ゾンビがプレイヤーを発見！うめき声再生！");
         }
     }
 
