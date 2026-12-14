@@ -24,9 +24,7 @@ public class ZombiStates : MonoBehaviour, IDamageable
         // 最大HPを現在HPに設定
         currentHP = maxHP;
 
-        Debug.Log(
-            $"ゾンビ生成：HP {currentHP}/{maxHP}"
-        );
+        Debug.Log($"ゾンビ生成：HP {currentHP}/{maxHP}");
     }
 
     // =========================
@@ -54,9 +52,7 @@ public class ZombiStates : MonoBehaviour, IDamageable
             $"ゾンビがダメージを受けた！ 現在HP: {currentHP}/{maxHP}"
         );
 
-        // =========================
         // 死亡判定
-        // =========================
         if (currentHP <= 0f)
         {
             Die();
@@ -74,15 +70,22 @@ public class ZombiStates : MonoBehaviour, IDamageable
             return;
         }
 
+        // 死亡状態にする
         isDead = true;
 
         Debug.Log("★★ ゾンビ死亡！ ★★");
+
+        // キル数を加算
+        if (GameRecord.Instance != null)
+        {
+            GameRecord.Instance.AddKill();
+        }
 
         // ここで死亡アニメーションなどを再生できる
         // Animator animator = GetComponent<Animator>();
         // animator.SetTrigger("Die");
 
-        // NavMeshAgentなどがある場合は停止
+        // NavMeshAgentを停止
         UnityEngine.AI.NavMeshAgent agent =
             GetComponent<UnityEngine.AI.NavMeshAgent>();
 
