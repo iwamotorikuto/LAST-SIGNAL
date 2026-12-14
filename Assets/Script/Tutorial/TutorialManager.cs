@@ -47,6 +47,8 @@ public class TutorialManager : MonoBehaviour
     [SerializeField] private string daysLaterMessage = "数日後";
     [SerializeField] private string requestMessage = "1本の救助要請を受けた";
     [SerializeField] private string loadSceneName = "LoadScene";  //ロードのシーンの名前
+    [SerializeField] private AudioSource seSource;             //SEを鳴らす
+    [SerializeField] private AudioClip clearSe;                //ミッション達成時のSE
 
     [Header("イベント")]
     [SerializeField] private MonoBehaviour[] disableOnEnd;  //終了演出中に止めたいスクリプト
@@ -302,6 +304,12 @@ public class TutorialManager : MonoBehaviour
     {
         if (index < 0) return;
         missionTexts[index].color = clearColor;
+
+        //達成のSEを鳴らす
+        if(seSource != null && clearSe != null)
+        {
+            seSource.PlayOneShot(clearSe);
+        }
     }
 
     private void ClearMissions()

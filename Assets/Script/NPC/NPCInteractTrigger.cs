@@ -65,9 +65,15 @@ public class NPCInteractTrigger : MonoBehaviour
         float distance = Vector3.Distance(transform.position, playerTransform.position);
         bool isInRange = distance <= interactRange;
 
-        //Fキーが押されているかどうか
+        //ボタンが押されているかどうか
         Keyboard keyboard = Keyboard.current;
-        bool isHolding = keyboard != null && keyboard.fKey.isPressed;
+        Gamepad gamepad = Gamepad.current;  
+
+        //FキーかAボタン
+        bool isHolding = (keyboard != null && keyboard.fKey.isPressed) || (gamepad != null && gamepad.buttonSouth.isPressed);
+
+        //EキーかXボタン
+        bool isHoldingE = (keyboard != null && keyboard.eKey.isPressed) || (gamepad != null && gamepad.buttonSouth.isPressed);
 
         //Fキーを離した時と蘇生の邪魔をされたときは解除
         if (!isHolding) isInterrupted = false;
