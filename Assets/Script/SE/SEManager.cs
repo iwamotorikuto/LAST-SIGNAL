@@ -30,7 +30,7 @@ public class SEManager : MonoBehaviour
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private List<SEData> seList;
     [SerializeField] private float stopDelay = 0.1f; // SEを止めるまでの遅延時間
-
+    public bool IsSEPaused { get; set; }
     private Dictionary<SEType, AudioClip> seDictionary;
 
     private void Awake()
@@ -51,6 +51,9 @@ public class SEManager : MonoBehaviour
     }
     public void PlaySE(SEType type, float stopTime)
     {
+        if (IsSEPaused)
+            return;
+
         if (seDictionary.TryGetValue(type, out AudioClip clip))
         {
             audioSource.PlayOneShot(clip);
@@ -64,5 +67,5 @@ public class SEManager : MonoBehaviour
         audioSource.Stop();
     }
 
-   
+    
 }
