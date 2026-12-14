@@ -567,6 +567,7 @@ MonoBehaviour:
   m_MinRegionArea: 2
   m_NavMeshData: {fileID: 23800000, guid: 29841b335fc0d744da70478306fbb4a9, type: 2}
   m_BuildHeightMesh: 0
+
 --- !u!1001 &8474160291748993936
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -626,7 +627,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5998026114312277934, guid: 79556ccfc779ce3468000ab476d8a2f1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1524030487}
   m_SourcePrefab: {fileID: 100100000, guid: 79556ccfc779ce3468000ab476d8a2f1, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
