@@ -4,8 +4,11 @@ using UnityEngine;
 
 public class PlayerCameraScript : MonoBehaviour
 {
+    [SerializeField] private PlayerController playerController;
+    [SerializeField] private Vector3 firstPersonOffset = new Vector3(0.15f, 1.65f, 0.1f);
     [SerializeField] float stickRotateSpeed = 50.0f; //スティックの左右速度
     [SerializeField] float stickPitchSpeed  = 10.0f; //スティックの上下速度
+   
 
     public GameObject Player; //playerのゲームオブジェクトを入れる変数を設定
 
@@ -18,7 +21,7 @@ public class PlayerCameraScript : MonoBehaviour
     public float height      = 2.0f;
     public float followSpeed = 100.0f;
 
-    public Camera cam;
+    public Camera camera;
     public float normalFOV = 60.0f;
     public float zoomedFOV = 30.0f;
     public float zoomSpeed = 5.0f;
@@ -28,7 +31,12 @@ public class PlayerCameraScript : MonoBehaviour
 
     void Start()
     {
-        if (cam == null) cam = GetComponent<Camera>();
+        if (camera == null) camera = GetComponent<Camera>();
+
+        if (playerController == null && Player != null)
+        {
+            playerController = Player.GetComponent<PlayerController>();
+        }
     }
 
     void Update()
@@ -41,6 +49,18 @@ public class PlayerCameraScript : MonoBehaviour
         pitch -= Input.GetAxis("Mouse Y") * pitchSpeed;
         pitch -= Input.GetAxis("Look Y") * stickPitchSpeed * Time.deltaTime;
         pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
+
+        //銃を構えているときは一人称カメラにする
+        if(playerController != null && playerController.IsAiming)
+        {
+            transform.position = Player.transform.TransformPoint(firstPersonOffset);
+            transform.rotation = Player.transform.rotation * Quaternion.Euler(pitch, 0.0f, 0.0f);
+
+            camera.fieldOfView = Mathf.Lerp(camera.fieldOfView, normalFOV, Time.deltaTime * zoomSpeed);
+
+            return;
+            
+        }
 
         // Player側の基準点
         Vector3 pivot = Player.transform.position + Vector3.up * height;
@@ -68,7 +88,7 @@ public class PlayerCameraScript : MonoBehaviour
 
         //bool isBlocked = CheckWallBlocking();
         float targetFOV = CheckWallBlocking() ? zoomedFOV : normalFOV;
-        cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, targetFOV, Time.deltaTime * zoomSpeed);
+        camera.fieldOfView = Mathf.Lerp(camera.fieldOfView, targetFOV, Time.deltaTime * zoomSpeed);
     }
 
     bool CheckWallBlocking()

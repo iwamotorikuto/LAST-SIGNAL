@@ -2819,6 +2819,7 @@ GameObject:
   - component: {fileID: 5787336969078689788}
   - component: {fileID: 7181844797480195660}
   - component: {fileID: 7901645403937813162}
+  - component: {fileID: 7265733712217324142}
   m_Layer: 0
   m_Name: NPC 1
   m_TagString: Untagged
@@ -2835,7 +2836,7 @@ Transform:
   m_GameObject: {fileID: 9113630829801727432}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 139.03, y: 10.119, z: 17.463737}
+  m_LocalPosition: {x: 138.89127, y: 9.998161, z: -8.237808}
   m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2931,14 +2932,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   player: {fileID: 0}
   goalPoint: {fileID: 0}
-  animator: {fileID: 0}
+  animator: {fileID: 7545623606990195495}
   goalManager: {fileID: 0}
   followDistance: 3
   resumeDistance: 3
   updateInterval: 0.2
-  goalDistance: 1.5
+  goalDistance: 5
   vanishDelay: 2
   fadeTime: 0.1
+--- !u!114 &7265733712217324142
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9113630829801727432}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c21032dd33858ee4a97df4692d30fe37, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  interactRange: 2
+  rescueTime: 5
+  decreaseSpeed: 1
 --- !u!1 &9113830440302027437
 GameObject:
   m_ObjectHideFlags: 0
