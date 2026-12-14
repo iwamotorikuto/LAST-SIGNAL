@@ -32,7 +32,7 @@ public class AmmoHUD : MonoBehaviour
         if (weaponManager == null || text == null)
             return;
 
-        text.text = $"× {weaponManager.CurrentAmmo}";
+        text.text = $" {weaponManager.CurrentAmmo}";
 
         bool empty =
             weaponManager.CurrentAmmo <= 0 &&

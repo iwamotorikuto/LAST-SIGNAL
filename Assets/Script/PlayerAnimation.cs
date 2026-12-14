@@ -9,11 +9,15 @@ public class PlayerAnimation : MonoBehaviour
     {
         Idle,
         Walk,
-        Run,
+        Running,
         Jumping,
         Die,
         KneelingDown,
         Kneel,
+        LeftStrafeWalk,
+        RightStrafeWalk,
+        LeftRun,
+        RightRun,
         // --- ピストル構え中のアニメーションを追加 ---
         PistolIdle,
         PistolWalk,
@@ -56,10 +60,10 @@ public class PlayerAnimation : MonoBehaviour
         playerRescueOperation = GetComponent<PlayerRescueOperation>();
         playerstats = GetComponent<PlayerStats>();
     }
-
     void Update()
     {
-        if (playerController == null) return;
+        if (playerController == null)
+            return;
 
         bool aiming = playerController.IsAiming;
 
@@ -74,43 +78,59 @@ public class PlayerAnimation : MonoBehaviour
         }
 
         wasAiming = aiming;
-        // 斬撃中は他のアニメーションに切り替えない
+
+        // 攻撃中
         if (isAttacking)
         {
             attackTimer -= Time.deltaTime;
-            if (attackTimer <= 0.0f)
+
+            if (attackTimer <= 0f)
             {
-                isAttacking = false; 
+                isAttacking = false;
             }
             else
             {
                 return;
             }
         }
-        PlayAnimation nextAnimation = PlayAnimation.Idle;
 
         // 死亡
         if (playerstats != null && playerstats.IsDead)
         {
             if (currentAnimation != PlayAnimation.Die)
             {
-                isAttacking = false;
                 currentAnimation = PlayAnimation.Die;
                 PlayAnim(PlayAnimation.Die);
             }
+
             return;
         }
 
-        // 救助中
-        if (playerRescueOperation != null && playerRescueOperation.IsRescuing)
+        PlayAnimation nextAnimation;
+
+        // 救助
+        if (playerRescueOperation != null &&
+            playerRescueOperation.IsRescuing)
         {
             nextAnimation = PlayAnimation.Kneel;
         }
-        else if (playerRescueOperation != null && playerRescueOperation.IsKneelingDown)
+        else if (playerRescueOperation != null &&
+                 playerRescueOperation.IsKneelingDown)
         {
             nextAnimation = PlayAnimation.KneelingDown;
         }
-        else if (playerController.IsAiming && !isHoldingKnife)
+
+        // ナイフ
+        else if (isHoldingKnife)
+        {
+            if (playerController.IsMoving)
+                nextAnimation = PlayAnimation.KnifeWalk;
+            else
+                nextAnimation = PlayAnimation.Idle;
+        }
+
+        // ピストル構え
+        else if (playerController.IsAiming)
         {
             if (playerController.IsRunning)
                 nextAnimation = PlayAnimation.PistolRun;
@@ -119,18 +139,30 @@ public class PlayerAnimation : MonoBehaviour
             else
                 nextAnimation = PlayAnimation.PistolIdle;
         }
-        else if (isHoldingKnife && playerController.IsMoving)
-        {
-            nextAnimation = PlayAnimation.KnifeWalk;
-        }
+
+        // 通常ダッシュ
         else if (playerController.IsRunning)
         {
-            nextAnimation = PlayAnimation.Run;
+            if (playerController.MoveX > 0.1f)
+                nextAnimation = PlayAnimation.RightRun;
+            else if (playerController.MoveX < -0.1f)
+                nextAnimation = PlayAnimation.LeftRun;
+            else
+                nextAnimation = PlayAnimation.Running;
         }
+
+        // 通常歩行
         else if (playerController.IsMoving)
         {
-            nextAnimation = PlayAnimation.Walk;
+            if (playerController.MoveX > 0.1f)
+                nextAnimation = PlayAnimation.RightStrafeWalk;
+            else if (playerController.MoveX < -0.1f)
+                nextAnimation = PlayAnimation.LeftStrafeWalk;
+            else
+                nextAnimation = PlayAnimation.Walk;
         }
+
+        // 待機
         else
         {
             nextAnimation = PlayAnimation.Idle;
@@ -183,51 +215,12 @@ public class PlayerAnimation : MonoBehaviour
     {
         Debug.Log("アニメーション切り替え: " + playAnimation.ToString());
 
-        // --- ピストル構え系アニメーションのときの生成・破棄処理 ---
-        //bool isPistolAnim = (playAnimation == PlayAnimation.PistolIdle ||
-        //                     playAnimation == PlayAnimation.PistolWalk ||
-        //                     playAnimation == PlayAnimation.PistolRun);
-
-        //if (isPistolAnim)
-        //{
-        //    // まだ銃が生成されていなければ、右手ボーンの子として生成する
-        //    if (spawnedWeapon == null && pistolPrefab != null && rightHandBone != null)
-        //    {
-        //        spawnedWeapon = Instantiate(pistolPrefab, rightHandBone);
-        //        spawnedWeapon.transform.localPosition = Vector3.zero;
-        //        spawnedWeapon.transform.localRotation = Quaternion.identity;
-        //    }
-        //}
-        //else
-        //{
-        //    // ピストル構え以外になったら、銃オブジェクトを消去する
-        //    if (spawnedWeapon != null)
-        //    {
-        //        Destroy(spawnedWeapon);
-        //    }
-        //}
-
-        //if (isHoldingKnife)
-        //{
-        //    if (spawnedKnife == null && knifePrefab != null && rightHandBone != null)
-        //    {
-        //        spawnedKnife = Instantiate(knifePrefab, rightHandBone);
-        //        spawnedKnife.transform.localPosition = Vector3.zero;
-        //        spawnedKnife.transform.localRotation = Quaternion.identity;
-        //    }
-        //}
-        //else if (spawnedKnife != null)
-        //{
-        //    Destroy(spawnedKnife);
-        //    spawnedWeapon = null;
-        //}
-
         // --- アニメーションの再生 ---
         switch (playAnimation)
         {
             case PlayAnimation.Idle: Fade("Idle"); break;
             case PlayAnimation.Walk: Fade("Walk"); break;
-            case PlayAnimation.Run: Fade("Run"); break;
+            case PlayAnimation.Running: Fade("Running"); break;
             case PlayAnimation.Jumping: Fade("Jumping"); break;
             case PlayAnimation.Die: Fade("Die"); break;
             case PlayAnimation.KneelingDown: Fade("Kneeling"); break;
@@ -237,6 +230,10 @@ public class PlayerAnimation : MonoBehaviour
             case PlayAnimation.PistolRun: Fade("Pistol Run"); break;
             case PlayAnimation.SlashAdvance: Fade("SlashAdvance"); break;
             case PlayAnimation.KnifeWalk: Fade("KnifeWalk"); break;
+            case PlayAnimation.LeftStrafeWalk: Fade("Left Strafe Walk"); break;
+            case PlayAnimation.RightStrafeWalk: Fade("Right Strafe Walk"); break;
+            case PlayAnimation.LeftRun: Fade("Left Run"); break;
+            case PlayAnimation.RightRun: Fade("Right Run"); break;
         }
         
     }
