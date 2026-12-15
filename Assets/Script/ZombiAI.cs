@@ -42,6 +42,7 @@ public class ZombiAI : MonoBehaviour
     [Header("発見時SE")]
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip discoveryGroan;
+    [SerializeField] private AudioClip hitSE;
 
     // うめき声を再生したか
     private bool hasPlayedDetectionGroan = false;
@@ -286,6 +287,19 @@ public class ZombiAI : MonoBehaviour
             audioSource.PlayOneShot(discoveryGroan);
 
             Debug.Log("ゾンビがプレイヤーを発見！うめき声再生！");
+        }
+    }
+
+    // =========================
+    // プレイヤー攻撃ヒット時SE
+    // =========================
+    public void PlayHitSE()
+    {
+        if (audioSource != null && hitSE != null)
+        {
+            audioSource.PlayOneShot(hitSE);
+
+            Debug.Log("プレイヤーの攻撃が命中！ヒットSE再生！");
         }
     }
 
