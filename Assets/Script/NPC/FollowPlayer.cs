@@ -26,9 +26,9 @@ public class FollowPlayer : MonoBehaviour
     [SerializeField] private float fadeTime = 0.1f;       //立ち止まりと歩きの切り替え時間
 
     //Animatorのステート名
-    private const string WalkState = "Injured Walking_animation";
-    private const string IdleState = "Injured Idle_animation";
-    private const string BowState  = "Quick Formal Bow_animation";
+    private const string WalkState = "Injured Walking";
+    private const string IdleState = "Injured Idle";
+    private const string BowState  = "Quick Formal Bow";
 
     private NavMeshAgent agent;
     private float timer;
