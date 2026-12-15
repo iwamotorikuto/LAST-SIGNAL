@@ -19,6 +19,12 @@ public class ZombiAI : MonoBehaviour
     [SerializeField] private float chaseRange = 10.0f;
     [SerializeField] private float attackRange = 2.0f;
 
+    // 追跡速度
+    [SerializeField] private float chaseSpeed = 3.5f;
+
+    // 徘徊速度
+    [SerializeField] private float wanderSpeed = 1.5f;
+
     [Header("徘徊設定")]
     [SerializeField] private float wanderRadius = 5.0f;
     [SerializeField] private float wanderWaitTime = 3.0f;
@@ -60,6 +66,9 @@ public class ZombiAI : MonoBehaviour
         currentState = ZombiState.Idle;
 
         agent.isStopped = false;
+
+        // 初期速度を徘徊速度に設定
+        agent.speed = wanderSpeed;
 
         animator.SetInteger("State", 0);
         animator.CrossFade("Idle", 0.0f, 0);
@@ -119,7 +128,6 @@ public class ZombiAI : MonoBehaviour
         {
             isWandering = false;
 
-            // 発見時のうめき声
             PlayDetectionSE();
 
             ChangeState(ZombiState.Chase);
@@ -176,6 +184,9 @@ public class ZombiAI : MonoBehaviour
             {
                 agent.isStopped = false;
 
+                // 徘徊速度に設定
+                agent.speed = wanderSpeed;
+
                 agent.SetDestination(hit.position);
 
                 isWandering = true;
@@ -222,6 +233,10 @@ public class ZombiAI : MonoBehaviour
 
         // プレイヤーを追跡
         agent.isStopped = false;
+
+        // 追跡速度に設定
+        agent.speed = chaseSpeed;
+
         agent.SetDestination(player.position);
     }
 
@@ -276,7 +291,6 @@ public class ZombiAI : MonoBehaviour
     // =========================
     private void PlayDetectionSE()
     {
-        // すでに再生していたら何もしない
         if (hasPlayedDetectionGroan)
             return;
 
@@ -372,6 +386,9 @@ public class ZombiAI : MonoBehaviour
             case ZombiState.Chase:
 
                 agent.isStopped = false;
+
+                // 追跡速度に設定
+                agent.speed = chaseSpeed;
 
                 animator.SetInteger("State", 1);
                 animator.CrossFade("Walk", 0.0f, 0);
