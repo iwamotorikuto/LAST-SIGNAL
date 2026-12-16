@@ -103,7 +103,7 @@ public class TutorialManager : MonoBehaviour
         ShowPhase("救助訓練");
         SetActiveAll(phase3Objects, true);
         yield return null;      
-        yield return RunMission("座り込んでいる人に近づく", WaitApproach());
+        yield return RunMission("包帯を取り、座り込んでいる人に近づく", WaitApproach());
         yield return RunMission("Xボタンを押してから→Aボタンを長押して蘇生をする", WaitRevive());
         yield return RunMission("救助した人を車まで連れて行く", WaitGoal());
         yield return new WaitForSeconds(phaseInterval);

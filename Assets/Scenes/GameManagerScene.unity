@@ -502,37 +502,6 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1889371982}
   m_SourcePrefab: {fileID: 100100000, guid: f09c3b922f4d6394dacafd1e205f8011, type: 3}
---- !u!1 &88318600
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 88318601}
-  m_Layer: 8
-  m_Name: ZombieSpawn (9)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &88318601
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 88318600}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 133.27, y: 10.8706, z: 6.89}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &121743100
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -967,10 +936,10 @@ MonoBehaviour:
   - {fileID: 2096196922}
   - {fileID: 1571280187}
   - {fileID: 192190340}
-  - {fileID: 331030687}
-  - {fileID: 596659428}
-  - {fileID: 2020990466}
-  - {fileID: 88318601}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
   minDistanceFromPlayer: 20
   randomOffset: 3
   maxTry: 10
@@ -1152,6 +1121,14 @@ PrefabInstance:
       propertyPath: gameOverUI
       value: 
       objectReference: {fileID: 563245829}
+    - target: {fileID: 2412090909307873700, guid: f50588f2cfa1fa643bdc89c7e1d5e768, type: 3}
+      propertyPath: attackPoint
+      value: 
+      objectReference: {fileID: 624484337}
+    - target: {fileID: 2412090909307873700, guid: f50588f2cfa1fa643bdc89c7e1d5e768, type: 3}
+      propertyPath: enemyLayer.m_Bits
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4906187220100922489, guid: f50588f2cfa1fa643bdc89c7e1d5e768, type: 3}
       propertyPath: m_LocalPosition.x
       value: 132.57327
@@ -1196,6 +1173,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Survival_Character
       objectReference: {fileID: 0}
+    - target: {fileID: 7088731107489076417, guid: f50588f2cfa1fa643bdc89c7e1d5e768, type: 3}
+      propertyPath: inventory
+      value: 
+      objectReference: {fileID: 1822566339}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:
@@ -6568,15 +6549,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 924943285037211201, guid: 7e34430bd235f6b4eac69a627ed0a9d1, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -88.79183
+      value: -0.035
       objectReference: {fileID: 0}
     - target: {fileID: 924943285037211201, guid: 7e34430bd235f6b4eac69a627ed0a9d1, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -6.2980413
+      value: 1.145
       objectReference: {fileID: 0}
     - target: {fileID: 924943285037211201, guid: 7e34430bd235f6b4eac69a627ed0a9d1, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 6.1449924
+      value: -0.037
       objectReference: {fileID: 0}
     - target: {fileID: 924943285037211201, guid: 7e34430bd235f6b4eac69a627ed0a9d1, type: 3}
       propertyPath: m_LocalRotation.w
@@ -6605,6 +6586,10 @@ PrefabInstance:
     - target: {fileID: 924943285037211201, guid: 7e34430bd235f6b4eac69a627ed0a9d1, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5003759688883943311, guid: 7e34430bd235f6b4eac69a627ed0a9d1, type: 3}
+      propertyPath: m_SpotAngle
+      value: 40
       objectReference: {fileID: 0}
     - target: {fileID: 9172587549350943599, guid: 7e34430bd235f6b4eac69a627ed0a9d1, type: 3}
       propertyPath: m_Name
@@ -8208,37 +8193,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1472896226344002596, guid: 243461f2cd7210d41a5f9514e305ff3e, type: 3}
   m_PrefabInstance: {fileID: 929251138}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &2020990465
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2020990466}
-  m_Layer: 8
-  m_Name: ZombieSpawn (8)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &2020990466
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2020990465}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 144.97, y: 10.8706, z: 73.77}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2022914264
 GameObject:
   m_ObjectHideFlags: 0
@@ -9591,8 +9545,6 @@ SceneRoots:
   - {fileID: 192190340}
   - {fileID: 331030687}
   - {fileID: 596659428}
-  - {fileID: 2020990466}
-  - {fileID: 88318601}
   - {fileID: 86749904}
   - {fileID: 551634448}
   - {fileID: 1196679183}
