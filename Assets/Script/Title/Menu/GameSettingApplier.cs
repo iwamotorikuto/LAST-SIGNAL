@@ -15,21 +15,7 @@ public class GameSettingApplier : MonoBehaviour
 
     [Header("保存が無い時の初期値")]
     [SerializeField] float defaultFov = 60.0f;         //視野角の初期値
-    [SerializeField] float defaultSensitivity = 0.1f;  //感度の調整
     [SerializeField] float defaultBrightness = 0.0f;   //明るさの初期値
-
-    //カメラの感度
-    public float LookSensitivity
-    {
-        get
-        {
-            if (SettingManager.Instance != null)
-                return SettingManager.Instance.LookSensitivity;
-
-            return PlayerPrefs.GetFloat(SettingManager.SensitivityPrefsKey, defaultSensitivity);
-        }
-
-    }
 
     void Start()
     {
