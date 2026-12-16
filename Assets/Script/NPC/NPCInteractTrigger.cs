@@ -19,6 +19,9 @@ public class NPCInteractTrigger : MonoBehaviour
     [SerializeField] private float interactRange = 2.0f; // 治療できる距離
     [SerializeField] private float rescueTime = 5.0f;   // 治療にかかる時間
     [SerializeField] private float decreaseSpeed = 1.0f; //中断中に減少する速さ
+    [SerializeField] private bool requireBandage = false;
+
+    [SerializeField]private PlayerInventory inventory;
 
     private Transform playerTransform;
     private NPCDown npcDown;
@@ -76,16 +79,37 @@ public class NPCInteractTrigger : MonoBehaviour
         bool isHoldingE = (keyboard != null && keyboard.eKey.isPressed) || (gamepad != null && gamepad.buttonSouth.isPressed);
 
         //Fキーを離した時と蘇生の邪魔をされたときは解除
-        if (!isHolding) isInterrupted = false;
+        bool canRescue = true;
 
-        if (isInRange && isHolding && !isInterrupted)
+        if (requireBandage)
+        {
+            if (inventory == null)
+                inventory =
+                    playerTransform.GetComponent<PlayerInventory>();
+
+            canRescue =
+                inventory != null &&
+                inventory.Count(ItemType.Bandage) > 0;
+        }
+
+        if (!isHolding)
+        {
+            isInterrupted = false;
+        }
+
+        if (isInRange &&
+            isHolding &&
+            !isInterrupted &&
+            canRescue)
         {
             Rescuing();
         }
         else
         {
             //救助中だったら
-            if(isRescuing) StopRescue();
+            if (isRescuing)
+                StopRescue();
+
             DecreaseProgress();
         }
     }
@@ -129,9 +153,23 @@ public class NPCInteractTrigger : MonoBehaviour
     //救助完了の処理
     private void Complete()
     {
+        if (requireBandage &&
+            inventory != null)
+        {
+            inventory.Consume(
+                ItemType.Bandage,
+                1);
+        }
+
         StopRescue();
+
         npcDown.Revive();
     }
+    //private void Complete()
+    //{
+    //    StopRescue();
+    //    npcDown.Revive();
+    //}
 
     //救助中に邪魔された時。救助中のNPCが反応する
     private void CancelRescue()
