@@ -316,7 +316,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 069335d32976f8048add5d8996fb82b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  weaponManager: {fileID: 0}
+  weaponManager: {fileID: 6531990225419971152, guid: 7c655caa396fff34fb10df0c2e590bf9, type: 3}
   pistolArea: {fileID: 5113592500036195933}
   knifeArea: {fileID: 4737970776584129578}
   selectedPos: {x: 0, y: 0}
@@ -570,7 +570,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: be258396376b58d4b9991ae17122115c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  weaponManager: {fileID: 891513406837762060, guid: 2a4312daa9694d849b587e248766211c, type: 3}
+  weaponManager: {fileID: 6531990225419971152, guid: 7c655caa396fff34fb10df0c2e590bf9, type: 3}
   text: {fileID: 2932028025856259814}
   ammoIcon: {fileID: 0}
   normalColor: {r: 1, g: 1, b: 1, a: 1}
