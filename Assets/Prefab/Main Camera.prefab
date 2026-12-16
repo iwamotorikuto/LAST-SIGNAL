@@ -67,7 +67,7 @@ Camera:
     height: 1
   near clip plane: 0.3
   far clip plane: 1000
-  field of view: 70
+  field of view: 120
   orthographic: 0
   orthographic size: 5
   m_Depth: -1
@@ -109,8 +109,11 @@ MonoBehaviour:
   firstPersonOffset: {x: 0.35, y: 1.65, z: -0.85}
   aimCameraHeight: 2.5
   aimCameraDistance: 1.5
+  aimPitchOffset: 8
   stickRotateSpeed: 50
   stickPitchSpeed: 50
+  minYaw: -60
+  maxYaw: 60
   Player: {fileID: 0}
   rotateSpeed: 50
   pitchSpeed: 5
