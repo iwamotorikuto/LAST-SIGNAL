@@ -8,6 +8,7 @@ public class PlayerCameraScript : MonoBehaviour
     [SerializeField] private Vector3 firstPersonOffset = new Vector3(0.15f, 1.65f, 0.1f);
     [SerializeField] private float aimCameraHeight = 2.5f;   //エイム時のカメラの高さ
     [SerializeField] private float aimCameraDistance = 1.5f; //カメラとプレイヤーの距離
+    [SerializeField] private float aimPitchOffset = 8.0f;   //エイム時のカメラの上下角度
     [SerializeField] float stickRotateSpeed = 30.0f; //スティックの左右速度
     [SerializeField] float stickPitchSpeed  = 3.0f; //スティックの上下速度
 
@@ -61,10 +62,10 @@ public class PlayerCameraScript : MonoBehaviour
         float zoomRate = zoomedFOV / normalFOV;
 
         //左右:Player回転
-        float mx = (Input.GetAxis("Mouse X") * rotateSpeed + Input.GetAxis("Look X") * stickRotateSpeed) * sensX * invertX;
-        yaw += mx * Time.deltaTime;
+        yaw -= Input.GetAxis("Mouse X") * rotateSpeed * sensX * invertX;
+        yaw -= Input.GetAxis("Look X") * stickRotateSpeed * Time.deltaTime * sensX * invertX;
         yaw = Mathf.Clamp(yaw, minYaw, maxYaw);
-        Player.transform.Rotate(Vector3.up, mx * Time.deltaTime);
+        Player.transform.Rotate(Vector3.up, yaw * Time.deltaTime);
 
         //上下:角度を更新し、範囲内に制限
         pitch -= Input.GetAxis("Mouse Y") * pitchSpeed * sensY * invertY;
@@ -78,18 +79,14 @@ public class PlayerCameraScript : MonoBehaviour
                  + Vector3.up * aimCameraHeight;
 
             Quaternion aimRotation =
-                Player.transform.rotation * Quaternion.Euler(pitch, 0f, 0f);
+                Player.transform.rotation * Quaternion.Euler(pitch + aimPitchOffset, 0f, 0f);
 
             Vector3 aimPosition =
                  aimPivot
                    - aimRotation * Vector3.forward * aimCameraDistance
                    + Player.transform.right * 0.6f;
 
-            transform.position = Vector3.Lerp(
-                transform.position,
-                aimPosition,
-                Time.deltaTime * followSpeed
-            );
+            transform.position = aimPosition;
 
             // プレイヤーの向きと上下視点をカメラに反映
             transform.rotation = aimRotation;
