@@ -8,7 +8,7 @@ public class PlayerKnifeOperater : MonoBehaviour
     [SerializeField] private float attackInterval = 0.5f;
     [Min(0.1f)]
     [SerializeField] private float knifeRange = 1.2f;   // 判定の球の半径
-    [SerializeField] private int knifeDamage = 25;
+    [SerializeField] private int knifeDamage = 10;
 
     [Header("--- 当たり判定 ---")]
     [SerializeField] private Transform attackPoint;      // 空なら、プレイヤーの前方
@@ -69,24 +69,54 @@ public class PlayerKnifeOperater : MonoBehaviour
     // アニメーションイベントからも呼べるように、public にしてある
     public void OnKnifeHit()
     {
-        if (!enabled) return; // 持ち替え済みなら、無視する
+        if (!enabled) return;
 
         Vector3 center = GetHitCenter();
-        Collider[] hits = Physics.OverlapSphere(center, knifeRange, enemyLayer, QueryTriggerInteraction.Ignore);
 
-        // 1回の攻撃で、同じ敵に2回当てない(コライダーが複数ある敵対策)
-        HashSet<Object> hitOwners = new HashSet<Object>();
+     
+        Collider[] hits = Physics.OverlapSphere(
+            center,
+            knifeRange,
+            enemyLayer,
+            QueryTriggerInteraction.Ignore);
+
+        Debug.Log($"ヒット数: {hits.Length}");
 
         foreach (Collider col in hits)
         {
-            Component owner = (Component)col.GetComponentInParent<ZombiAI>() ?? col;
-            if (!hitOwners.Add(owner)) continue;
+            if (col.transform.root == transform.root)
+                continue;
 
-            DamageHelper.Apply(col, knifeDamage);
+            Debug.Log($"当たった: {col.name}");
+
+            bool result = DamageHelper.Apply(col, knifeDamage);
+
+            if (result)
+            {
+                Debug.Log($"{col.name} に {knifeDamage} ダメージ！");
+            }
         }
-
-        Debug.Log($"[Knife] 判定: {hitOwners.Count} 体にヒット");
     }
+    //public void OnKnifeHit()
+    //{
+    //    if (!enabled) return; // 持ち替え済みなら、無視する
+
+    //    Vector3 center = GetHitCenter();
+    //    Collider[] hits = Physics.OverlapSphere(center, knifeRange, enemyLayer, QueryTriggerInteraction.Ignore);
+
+    //    // 1回の攻撃で、同じ敵に2回当てない(コライダーが複数ある敵対策)
+    //    HashSet<Object> hitOwners = new HashSet<Object>();
+
+    //    foreach (Collider col in hits)
+    //    {
+    //        Component owner = (Component)col.GetComponentInParent<ZombiAI>() ?? col;
+    //        if (!hitOwners.Add(owner)) continue;
+
+    //        DamageHelper.Apply(col, knifeDamage);
+    //    }
+
+    //    Debug.Log($"[Knife] 判定: {hitOwners.Count} 体にヒット");
+    //}
 
     private Vector3 GetHitCenter()
     {
