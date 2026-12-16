@@ -6,16 +6,20 @@ public class PlayerCameraScript : MonoBehaviour
 {
     [SerializeField] private PlayerController playerController;
     [SerializeField] private Vector3 firstPersonOffset = new Vector3(0.15f, 1.65f, 0.1f);
-    [SerializeField] float stickRotateSpeed = 50.0f; //スティックの左右速度
+    [SerializeField] private float aimCameraHeight = 2.5f;   //エイム時のカメラの高さ
+    [SerializeField] private float aimCameraDistance = 1.5f; //カメラとプレイヤーの距離
+    [SerializeField] float stickRotateSpeed = 30.0f; //スティックの左右速度
     [SerializeField] float stickPitchSpeed  = 3.0f; //スティックの上下速度
-   
+
+    [SerializeField] private float minYaw = -60.0f;  //左に回せる限界
+    [SerializeField] private float maxYaw = 60.0f;   //右に回せる限界
 
     public GameObject Player; //playerのゲームオブジェクトを入れる変数を設定
 
-    public float rotateSpeed = 50.0f; //左右の回転速度
+    public float rotateSpeed = 30.0f; //左右の回転速度
     public float pitchSpeed  = 3.0f;   //上下の回転速度
-    public float minPitch    = -10.0f; //下限(マイナスでカメラが低くなる)
-    public float maxPitch    = 10.0f;  //上限(プラスでカメラが高くなる)
+    public float minPitch    = -20.0f; //下限(マイナスでカメラが低くなる)
+    public float maxPitch    = 5.0f;  //上限(プラスでカメラが高くなる)
 
     public float distance    = 15.0f;
     public float height      = 2.0f;
@@ -27,7 +31,9 @@ public class PlayerCameraScript : MonoBehaviour
     public float zoomSpeed = 10.0f;
     public LayerMask wallMask;
 
-    float pitch = 0.0f; //現状の上下角度
+    float pitch = 0.0f;     //現状の上下角度
+    float yaw = 0.0f;       //基準からの左右角度
+    float baseYaw = 0.0f;  //開始時のPlayerの向き
 
     void Start()
     {
@@ -37,6 +43,9 @@ public class PlayerCameraScript : MonoBehaviour
         {
             playerController = Player.GetComponent<PlayerController>();
         }
+
+        //開始時のPlayerの向きを基準として記録
+        baseYaw = Player.transform.eulerAngles.y;
     }
 
     void Update()
@@ -53,6 +62,8 @@ public class PlayerCameraScript : MonoBehaviour
 
         //左右:Player回転
         float mx = (Input.GetAxis("Mouse X") * rotateSpeed + Input.GetAxis("Look X") * stickRotateSpeed) * sensX * invertX;
+        yaw += mx * Time.deltaTime;
+        yaw = Mathf.Clamp(yaw, minYaw, maxYaw);
         Player.transform.Rotate(Vector3.up, mx * Time.deltaTime);
 
         //上下:角度を更新し、範囲内に制限
@@ -63,10 +74,25 @@ public class PlayerCameraScript : MonoBehaviour
         //銃を構えているときは一人称カメラにする
         if(playerController != null && playerController.IsAiming)
         {
-            transform.position = Player.transform.TransformPoint(firstPersonOffset);
-            transform.rotation = Player.transform.rotation * Quaternion.Euler(pitch, 0.0f, 0.0f);
+            Vector3 aimPivot = Player.transform.position
+                 + Vector3.up * aimCameraHeight;
 
-            camera.fieldOfView = Mathf.Lerp(camera.fieldOfView, baseFov, Time.deltaTime * zoomSpeed);
+            Quaternion aimRotation =
+                Player.transform.rotation * Quaternion.Euler(pitch, 0f, 0f);
+
+            Vector3 aimPosition =
+                 aimPivot
+                   - aimRotation * Vector3.forward * aimCameraDistance
+                   + Player.transform.right * 0.6f;
+
+            transform.position = Vector3.Lerp(
+                transform.position,
+                aimPosition,
+                Time.deltaTime * followSpeed
+            );
+
+            // プレイヤーの向きと上下視点をカメラに反映
+            transform.rotation = aimRotation;
 
             return;
             

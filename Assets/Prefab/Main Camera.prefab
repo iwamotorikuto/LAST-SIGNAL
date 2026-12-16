@@ -67,7 +67,7 @@ Camera:
     height: 1
   near clip plane: 0.3
   far clip plane: 1000
-  field of view: 120
+  field of view: 70
   orthographic: 0
   orthographic size: 5
   m_Depth: -1
@@ -107,17 +107,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   playerController: {fileID: 0}
   firstPersonOffset: {x: 0.35, y: 1.65, z: -0.85}
-  stickRotateSpeed: 150
-  stickPitchSpeed: 100
+  aimCameraHeight: 2.5
+  aimCameraDistance: 1.5
+  stickRotateSpeed: 50
+  stickPitchSpeed: 50
   Player: {fileID: 0}
-  rotateSpeed: 100
+  rotateSpeed: 50
   pitchSpeed: 5
-  minPitch: -30
+  minPitch: -20
   maxPitch: 5
   distance: 8
   height: 5
   followSpeed: 4
-  camera: {fileID: 0}
+  camera: {fileID: 7297679994632154840}
   normalFOV: 25
   zoomedFOV: 20
   zoomSpeed: 10
