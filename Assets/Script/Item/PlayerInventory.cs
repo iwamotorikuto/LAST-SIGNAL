@@ -30,12 +30,15 @@ public class PlayerInventory : MonoBehaviour
     public int Add(ItemData data, int amount)
     {
         int cur = Count(data.type);
-        int added = Mathf.Clamp(amount, 0, data.maxStack - cur);
+        Debug.Log( $"Add前 {data.type} : {cur}");
+        int added = Mathf.Clamp( amount,0,data.maxStack - cur);
         counts[data.type] = cur + added;
-        OnChanged?.Invoke(data.type, counts[data.type]);
+        Debug.Log( $"Add後 {data.type} : {counts[data.type]}");
+        OnChanged?.Invoke( data.type, counts[data.type]);
         return added;
     }
 
+    
     /// <summary>
     /// アイテムを消費する
     /// </summary>

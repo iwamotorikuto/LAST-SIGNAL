@@ -1,5 +1,4 @@
-﻿
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -26,7 +25,6 @@ public class Bullet : MonoBehaviour
             "★★ 弾が当たった：" + collision.gameObject.name + " ★★"
         );
 
-        // ゾンビのステータスを取得
         ZombiStates zombie =
             collision.collider.GetComponentInParent<ZombiStates>();
 
@@ -34,20 +32,9 @@ public class Bullet : MonoBehaviour
         {
             Debug.Log("★★ ZombiStatesを発見！ ★★");
 
-            // ダメージを与える
             zombie.TakeDamage(damage);
 
             Debug.Log("★★ ダメージを与えました：" + damage + " ★★");
-
-            // ゾンビのAIを取得
-            ZombiAI zombieAI =
-                collision.collider.GetComponentInParent<ZombiAI>();
-
-            // ヒットSEを再生
-            if (zombieAI != null)
-            {
-                zombieAI.PlayHitSE();
-            }
         }
         else
         {
