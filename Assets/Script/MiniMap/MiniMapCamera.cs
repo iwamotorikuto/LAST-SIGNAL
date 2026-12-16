@@ -8,24 +8,36 @@ public class MiniMapCamera : MonoBehaviour
     [SerializeField] private float height = 50.0f;     //カメラの高さ
     [SerializeField] private bool followPlayer = true; //カメラの位置の固定
 
-    //真上から見下ろす向き
-    private readonly Quaternion topDown = Quaternion.Euler(90.0f, 0.0f, 0.0f);
-
     void Start()
     {
-        transform.rotation = topDown;
+        ApplyRotation();
     }
 
     
     void LateUpdate()
     {
         //追従しない設定、又はプレイヤーが未設定なら処理しない
-        if (!followPlayer || player == null) return;
+        if (!followPlayer || player == null)
+        {
+            return;
+        }
 
         //XZ座標はプレイヤーに合わせて高さは固定
         transform.position = new Vector3(player.position.x,height,player.position.z);
 
         //向きは毎フレーム固定
-        transform.rotation = topDown;
+        ApplyRotation();
+    }
+
+    private void ApplyRotation()
+    {
+        float yaw = 0.0f; //回転しない時は常に同じ向き
+
+        if(player != null && SettingManager.GetMinimapRotate())
+        {
+            yaw = player.eulerAngles.y; //プレイヤーの向いてる方向が、ミニマップ上でも向きが変わる
+        }
+
+        transform.rotation = Quaternion.Euler(90.0f, yaw, 0.0f);
     }
 }

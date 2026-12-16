@@ -10,7 +10,7 @@ using System.Xml.Serialization;
 using UnityEngine.EventSystems;
 
 //設定画面の管理クラス
-//解像度/FPS上限/感度/視野角/明るさ
+//解像度/FPS上限/感度/視点反転/視野角/明るさ/照準点/ミニマップ
 public class SettingManager : MonoBehaviour
 {
     //他のスクリプトからアクセスできるようにインスタンで参照する
@@ -21,7 +21,10 @@ public class SettingManager : MonoBehaviour
     [SerializeField] Slider fpsSlider;
 
     [Header("操作")]
-    [SerializeField] Slider sensitivitySlider;
+    [SerializeField] Slider sensitivityXSlider;
+    [SerializeField] Slider sensitivityYSlider;
+    [SerializeField] Toggle invertXToggle;  //左右反転
+    [SerializeField] Toggle invertYToggle;  //上下反転
 
     [Header("グラフィック")]
     [SerializeField] Camera playerCamera;      //FOVの変更をするカメラ
@@ -29,16 +32,45 @@ public class SettingManager : MonoBehaviour
     [SerializeField] Slider brightnessSlider;  //明るさを調整
     [SerializeField] PostProcessVolume postProcessVolume;
 
+    [Header("UI表示")]
+    [SerializeField] TMP_Dropdown crosshairDropdown;  //照準点の種類(点/十字)
+    [SerializeField] Toggle minimapRotateToggle;      //ミニマップの回転させるかさせないか
+    [SerializeField] TMP_Dropdown minimapSizeDropdown;//ミニマップの大きさ(小/中/大)
+
     [Header("開く・戻る")]
     [SerializeField] GameObject settingsPanel;       //設定画面のパネル
     [SerializeField] GameObject firstSelectedButton; //設定画面を開いた時に最初に選ぶボタン
     [SerializeField] GameObject defaultReturnPanel;  //戻り先の指定が無い時に戻るパネル
     [SerializeField] GameObject defaultReturnButton; //その時に選ぶボタン
 
-    //カメラ感度(PlayerLookがSettingMangerとLookSensitivityで参照)
-    public float LookSensitivity { get; private set; } = 0.1f;
+    //設定画面を最後に閉じたフレーム(二重反応を防ぐため)
+    public int LastClosedFrame { get; private set; } = -1;
+
+    //スライダーを動かし、実際の値 = スライダーの値 / scaleになる
+    private const float SensitivityScale = 10.0f;  //感度:1～50 → 0.1～5.0倍(0.1刻み)
+    private const float FovScale = 2.0f;           //視野角:100～220 → 50.0 ～ 110.0度(刻み0.5)
+    private const float BrightnessScale = 10.0f;   //明るさ: -20～20 → -2.0～2.0(刻み0.1)
 
     //解像度の候補リスト(Dropdownの番号と対応)
+    private static readonly Vector2Int[] resolutionCandidates =
+    {
+        new Vector2Int(1024,576),
+        new Vector2Int(1280,720),
+        new Vector2Int(1600,900),
+        new Vector2Int(1920,1080),
+        new Vector2Int(2560,1440),
+    };
+
+    //起動時の解像度
+    private static readonly Vector2Int defaultResolution = new Vector2Int(1920, 1080);
+
+    //今選んでいる解像度
+    private static Vector2Int currentSize = new Vector2Int(1920, 1080);
+
+    //起動後に最初の解像度を適用済みか
+    private static bool isResolutionInitialized = false;
+
+    //Dropdownに並べている解像度
     private readonly List<Vector2Int> resolutionList = new List<Vector2Int>();
 
     private ColorGrading colorGrading;
@@ -47,8 +79,63 @@ public class SettingManager : MonoBehaviour
     private GameObject returnButton;   //戻った時に選ぶボタン
 
     public const string FovPrefsKey = "Fov";
-    public const string SensitivityPrefsKey = "LookSensitivity";
+    public const string SensitivityXPrefsKey = "SensitivityX";
+    public const string SensitivityYPrefsKey = "SensitivityY";
     public const string BrightnessPrefsKey = "BrightnessPostExposure";
+    public const string InvertXPrefsKey = "InvertX";
+    public const string InvertYPrefsKey = "InvertY";
+    public const string CrosshairPrefsKey = "CrosshairStyle";
+    public const string MinimapRotatePrefsKey = "MinimapRotate";
+    public const string MinimapSizePrefsKey = "MinimapSize";
+
+    //他のスクリプトが設定を読むための入口
+    //感度:左右の倍率
+    public static float GetSensitivityX()
+    {
+        return PlayerPrefs.GetFloat(SensitivityXPrefsKey, 1.0f);
+    }
+
+    //感度:上下の倍率
+    public static float GetSensitivityY()
+    {
+        return PlayerPrefs.GetFloat(SensitivityYPrefsKey, 1.0f);
+    }
+
+    //視野角(保存が無い場合は渡された初期値を返す)
+    public static float GetFov(float defaultValue)
+    {
+        return PlayerPrefs.GetFloat(FovPrefsKey, defaultValue);
+    }
+
+    //左右反転か
+    public static bool GetInvertX()
+    {
+        return PlayerPrefs.GetInt(InvertXPrefsKey, 0) == 1;
+    }
+
+    //上下反転か
+    public static bool GetInvertY()
+    {
+        return PlayerPrefs.GetInt(InvertYPrefsKey, 0) == 1;
+    }
+
+    //照準点の種類(0=点, 1=十字)
+    public static int GetCrosshairStyle()
+    {
+        return PlayerPrefs.GetInt(CrosshairPrefsKey, 0);
+    }
+
+    //ミニマップの回転(初期段階では回転させない)
+    public static bool GetMinimapRotate()
+    {
+        return PlayerPrefs.GetInt(MinimapRotatePrefsKey, 0) == 1;
+    }
+
+    //ミニマップの大きさ(0=小/1=中/2=大)
+    public static int GetMinimapSize()
+    {
+        return PlayerPrefs.GetInt(MinimapSizePrefsKey, 0);
+    }
 
     private void Awake()
     {
@@ -59,9 +146,20 @@ public class SettingManager : MonoBehaviour
     {
         SetupResolution();   //解像度
         SetupFps();          //FPS制限
-        SetupSensitivity();  //感度
         SetupFov();          //視野角
         SetupBrightness();   //明るさ
+
+        //感度
+        SetupScaledSlider(sensitivityXSlider, SensitivityXPrefsKey, SensitivityScale, null);
+        SetupScaledSlider(sensitivityYSlider, SensitivityYPrefsKey, SensitivityScale, null);
+        
+
+        //Toggle / Dropdownは、同じ形の共通メゾットでまとめて設定する
+        SetupToggle(invertXToggle, InvertXPrefsKey, false);
+        SetupToggle(invertYToggle, InvertYPrefsKey, false);
+        SetupToggle(minimapRotateToggle, MinimapRotatePrefsKey, false);
+        SetupDropdown(crosshairDropdown, CrosshairPrefsKey, 0);
+        SetupDropdown(minimapSizeDropdown, MinimapSizePrefsKey, 1);
     }
 
     //解像度
@@ -70,23 +168,42 @@ public class SettingManager : MonoBehaviour
         resolutionDropdown.ClearOptions();
         resolutionList.Clear();
 
-        var labels = new List<string>();
-        int currentIndex = 0;
+        //モニターの大きさ
+        int maxWidth = Display.main.systemWidth;
+        int maxHeight = Display.main.systemHeight;
 
-        foreach (Resolution r in Screen.resolutions)
+        var labels = new List<string>();
+        foreach (Vector2Int size in resolutionCandidates)
         {
-            //リフレッシュレート違いでの重複を防ぐために、縦横は1つにまとめる
-            Vector2Int size = new Vector2Int(r.width, r.height);
-            if(resolutionList.Contains(size)) continue;
+            if (size.x > maxWidth || size.y > maxHeight) continue;
 
             resolutionList.Add(size);
-            labels.Add($"{r.width} x {r.height}");
+            labels.Add($"{size.x} x {size.y}");
+        }
 
-            //現在の解像度を初期選択にする
-            if(r.width == Screen.width && r.height == Screen.height)
-            {
-                currentIndex = resolutionList.Count - 1;
-            }
+        //モニターが小さくて1つも入らない場合があれば、一番小さい候補だけ入れる
+        if (resolutionList.Count == 0)
+        {
+            Vector2Int smallest = resolutionCandidates[0];
+            resolutionList.Add(smallest);
+            labels.Add($"{smallest.x} x {smallest.y}");
+        }
+
+        //起動後の初回だけ1920x1080を適用
+        if(!isResolutionInitialized)
+        {
+            isResolutionInitialized = true;
+            currentSize = resolutionList.Contains(defaultResolution)
+                ? defaultResolution
+                : resolutionList[resolutionList.Count - 1];
+            ApplyResolution(currentSize);
+        }
+
+        //今選んでいる解像度をDropdownの初期設定にする
+        int currentIndex = resolutionList.IndexOf(currentSize);
+        if (currentIndex < 0)
+        {
+            currentIndex = 0;
         }
 
         resolutionDropdown.AddOptions(labels);
@@ -96,11 +213,22 @@ public class SettingManager : MonoBehaviour
         //Dropdownの選択が変わった時の処理
         resolutionDropdown.onValueChanged.AddListener(index =>
         {
-            if (index < 0 || index >= resolutionList.Count) return;
-            Vector2Int size = resolutionList[index];
-            //エディタ上のGameビューでは変わらない。ビルドで確認をする
-            Screen.SetResolution(size.x, size.y, Screen.fullScreenMode);
+            if (index < 0 || index >= resolutionList.Count)
+            {
+                return;
+            }
+            currentSize = resolutionList[index];
+            ApplyResolution(currentSize);
         });
+    }
+
+    //解像度を適用する
+    //モニターと同じサイズなら全画面でそれよりも小さい場合はウィンドウにする
+    private void  ApplyResolution(Vector2Int size)
+    {
+        bool isMonitorSize = size.x == Display.main.systemWidth && size.y == Display.main.systemHeight;
+        FullScreenMode mode = isMonitorSize ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed;
+        Screen.SetResolution(size.x, size.y, mode);
     }
 
     //FPS制限
@@ -115,19 +243,6 @@ public class SettingManager : MonoBehaviour
         //VSyncが有効だとtargetFrameRateが無視されるため、必ずオフにする必要がある
         QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = Mathf.RoundToInt(value);
-    }
-
-    //感度
-    private void SetupSensitivity()
-    {
-        float sens = PlayerPrefs.GetFloat(SensitivityPrefsKey, sensitivitySlider.value);
-        sensitivitySlider.SetValueWithoutNotify(sens);
-        LookSensitivity = sens;
-        sensitivitySlider.onValueChanged.AddListener(value =>
-        {
-            LookSensitivity = value;
-            PlayerPrefs.SetFloat(SensitivityPrefsKey, value); //保存
-        });
     }
 
     //視野角(FOV)
@@ -156,38 +271,104 @@ public class SettingManager : MonoBehaviour
     //明るさ
     private void SetupBrightness()
     {
-        if (brightnessSlider == null) return;
 
         //プロファイルからColorGradingを取得
         if (postProcessVolume != null && postProcessVolume.profile != null)
         {
             postProcessVolume.profile.TryGetSettings(out colorGrading);
         }
-
-        float brightness = PlayerPrefs.GetFloat(
-            BrightnessPrefsKey,
-            brightnessSlider.value);
-
-        brightnessSlider.SetValueWithoutNotify(brightness);
-        ApplyBrightness(brightness);
-
-        //初期値の保存をし、ゲーム側との食い違いを防ぐ
-        PlayerPrefs.SetFloat(BrightnessPrefsKey, brightness);
-        brightnessSlider.onValueChanged.AddListener(OnBrightnessChanged);
+        SetupScaledSlider(brightnessSlider, BrightnessPrefsKey, BrightnessScale, ApplyBrightness);
     }
 
-    private void OnBrightnessChanged(float value)
+    private void ApplyBrightness(float value)
     {
-        ApplyBrightness(value);
-        PlayerPrefs.SetFloat(BrightnessPrefsKey, value);
+        if(colorGrading == null)
+        {
+            return;
+        }
+        //ポストエクスマネージャーで明るさの調整をする
+        colorGrading.postExposure.overrideState = true;
+        colorGrading.postExposure.value = value;
+    }
+
+    //細かい刻みのスライダーの共通設定
+    //スライダーの値(整数)を実際の値に変換するためにscaleで割る
+    private void SetupScaledSlider(Slider slider, string key, float scale, System.Action<float> apply)
+    {
+        if (slider == null)
+        {
+            return;
+        }
+
+        //保存債れた実際の値
+        float real = PlayerPrefs.GetFloat(key, slider.value / scale);
+
+        //変更イベントを出さずに、見た目だけで合わせる
+        slider.SetValueWithoutNotify(Mathf.Round(real * scale));
+        if(apply != null)
+        {
+             apply(real);
+        }
+
+        slider.onValueChanged.AddListener(value =>
+        {
+            float realValue = value / scale;
+            if(apply != null)
+            {
+                apply(realValue);
+            }
+            PlayerPrefs.SetFloat(key, realValue); //保存
+        });
+    }
+
+    //Toggleの共通設定
+    private void SetupToggle(Toggle toggle, string key, bool defaultValue)
+    {
+        if(toggle == null)
+        {
+            return;
+        }
+
+        bool saved = PlayerPrefs.GetInt(key, defaultValue ? 1 : 0) == 1;
+        toggle.SetIsOnWithoutNotify(saved); //変更イベントを出さずに見た目だけ合わせる
+
+        toggle.onValueChanged.AddListener(isOn =>
+        {
+            PlayerPrefs.SetInt(key, isOn ? 1 : 0); //保存
+        });
+    }
+
+    private void  SetupDropdown(TMP_Dropdown dropdown,string key, int defaultValue)
+    {
+        if(dropdown == null)
+        {
+            return;
+        }
+
+        //保存した番号が、項目数からはみ出していたら、範囲内に収める
+        int saved = PlayerPrefs.GetInt(key, defaultValue);
+        saved = Mathf.Clamp(saved, 0, dropdown.options.Count - 1);
+        dropdown.SetValueWithoutNotify(saved);
+        dropdown.RefreshShownValue();
+
+        dropdown.onValueChanged.AddListener(index =>
+        {
+            PlayerPrefs.SetInt(key, index);
+        });
     }
 
     //保存した設定を消して、初期値に戻す
     public static void ResetSavedSettings()
     {
         PlayerPrefs.DeleteKey(FovPrefsKey);
-        PlayerPrefs.DeleteKey(SensitivityPrefsKey);
+        PlayerPrefs.DeleteKey(SensitivityXPrefsKey);
+        PlayerPrefs.DeleteKey(SensitivityYPrefsKey);
         PlayerPrefs.DeleteKey(BrightnessPrefsKey);
+        PlayerPrefs.DeleteKey(InvertXPrefsKey);
+        PlayerPrefs.DeleteKey(InvertYPrefsKey);
+        PlayerPrefs.DeleteKey(CrosshairPrefsKey);
+        PlayerPrefs.DeleteKey(MinimapRotatePrefsKey);
+        PlayerPrefs.DeleteKey(MinimapSizePrefsKey);
 
         PlayerPrefs.Save();
     }
@@ -204,14 +385,6 @@ public class SettingManager : MonoBehaviour
         PlayerPrefs.Save();
     }
 
-    private void ApplyBrightness(float value)
-    {
-        if (colorGrading == null) return;
-        //ポストエクスポージャーで明るさを調整する
-        colorGrading.postExposure.overrideState = true;
-        colorGrading.postExposure.value = value;
-    }
-
     //戻り先を指定して設定画面を開く(ポーズ画面から使う)
     public void Open(GameObject panel, GameObject button)
     {
@@ -219,7 +392,9 @@ public class SettingManager : MonoBehaviour
         returnButton = button;
 
         if (returnPanel != null)
+        {
             returnPanel.SetActive(false);
+        }
 
         settingsPanel.SetActive(true);
         Select(firstSelectedButton);
@@ -235,6 +410,7 @@ public class SettingManager : MonoBehaviour
     public void OnExit()
     {
         settingsPanel.SetActive(false);
+        LastClosedFrame = Time.frameCount;  //閉じたフレームを覚える
 
         if(returnPanel != null)
         {
