@@ -524,7 +524,7 @@ AudioSource:
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 8300000, guid: 12187ae5bd6679a4b9753cb524626811, type: 3}
+  m_audioClip: {fileID: 8300000, guid: b79114930dc311c45ac1b360ca03f651, type: 3}
   m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
@@ -600,7 +600,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 1
+      value: 1.1
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -619,9 +619,17 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 5126280452229010131, guid: 79556ccfc779ce3468000ab476d8a2f1, type: 3}
+      propertyPath: hitSE
+      value: 
+      objectReference: {fileID: 8300000, guid: b79114930dc311c45ac1b360ca03f651, type: 3}
+    - target: {fileID: 5126280452229010131, guid: 79556ccfc779ce3468000ab476d8a2f1, type: 3}
       propertyPath: player
       value: 
       objectReference: {fileID: 606938306}
+    - target: {fileID: 5126280452229010131, guid: 79556ccfc779ce3468000ab476d8a2f1, type: 3}
+      propertyPath: chaseRange
+      value: 10
+      objectReference: {fileID: 0}
     - target: {fileID: 5126280452229010131, guid: 79556ccfc779ce3468000ab476d8a2f1, type: 3}
       propertyPath: audioSource
       value: 

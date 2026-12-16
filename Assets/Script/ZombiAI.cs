@@ -18,6 +18,8 @@ public class ZombiAI : MonoBehaviour
     [Header("移動設定")]
     [SerializeField] private float chaseRange = 10.0f;
     [SerializeField] private float attackRange = 2.0f;
+    [SerializeField] private float chaseSpeed = 3.5f;
+    [SerializeField] private float wanderSpeed = 1.5f;
 
     [Header("徘徊設定")]
     [SerializeField] private float wanderRadius = 5.0f;
@@ -42,8 +44,8 @@ public class ZombiAI : MonoBehaviour
     [Header("発見時SE")]
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip discoveryGroan;
+    [SerializeField] private AudioClip hitSE;
 
-    // うめき声を再生したか
     private bool hasPlayedDetectionGroan = false;
 
     [Header("参照")]
@@ -54,19 +56,60 @@ public class ZombiAI : MonoBehaviour
 
     private ZombiState currentState;
 
+    // =========================
+    // NavMeshAgent確認
+    // =========================
+    private bool IsAgentReady()
+    {
+        return agent != null &&
+               agent.enabled &&
+               agent.isOnNavMesh;
+    }
+
+    // =========================
+    // 安全な停止処理
+    // =========================
+    private void StopAgent()
+    {
+        if (IsAgentReady())
+        {
+            agent.isStopped = true;
+        }
+    }
+
+    // =========================
+    // 安全な移動処理
+    // =========================
+    private void ResumeAgent()
+    {
+        if (IsAgentReady())
+        {
+            agent.isStopped = false;
+        }
+    }
+
+    // =========================
+    // 初期化
+    // =========================
     void Start()
     {
         currentState = ZombiState.Idle;
 
-        agent.isStopped = false;
+        if (IsAgentReady())
+        {
+            agent.speed = wanderSpeed;
+            agent.isStopped = false;
+        }
 
         animator.SetInteger("State", 0);
         animator.CrossFade("Idle", 0.0f, 0);
 
-        // 最初の徘徊までの時間
         wanderTimer = wanderWaitTime;
     }
 
+    // =========================
+    // 更新処理
+    // =========================
     void Update()
     {
         if (currentState == ZombiState.Dead)
@@ -118,14 +161,12 @@ public class ZombiAI : MonoBehaviour
         {
             isWandering = false;
 
-            // 発見時のうめき声
             PlayDetectionSE();
 
             ChangeState(ZombiState.Chase);
             return;
         }
 
-        // 徘徊処理
         Wander();
     }
 
@@ -134,15 +175,20 @@ public class ZombiAI : MonoBehaviour
     // =========================
     void Wander()
     {
+        // NavMesh上にいない場合は移動しない
+        if (!IsAgentReady())
+            return;
+
         if (isWandering)
         {
-            agent.isStopped = false;
+            ResumeAgent();
 
             if (!agent.pathPending &&
                 agent.remainingDistance <= agent.stoppingDistance + 0.1f)
             {
                 isWandering = false;
-                agent.isStopped = true;
+
+                StopAgent();
 
                 wanderTimer = wanderWaitTime;
 
@@ -173,7 +219,9 @@ public class ZombiAI : MonoBehaviour
                 wanderRadius,
                 NavMesh.AllAreas))
             {
-                agent.isStopped = false;
+                agent.speed = wanderSpeed;
+
+                ResumeAgent();
 
                 agent.SetDestination(hit.position);
 
@@ -205,7 +253,6 @@ public class ZombiAI : MonoBehaviour
             isWandering = false;
             wanderTimer = wanderWaitTime;
 
-            // うめき声の再生フラグをリセット
             hasPlayedDetectionGroan = false;
 
             ChangeState(ZombiState.Idle);
@@ -219,8 +266,15 @@ public class ZombiAI : MonoBehaviour
             return;
         }
 
+        // NavMesh上にいない場合は移動しない
+        if (!IsAgentReady())
+            return;
+
         // プレイヤーを追跡
-        agent.isStopped = false;
+        agent.speed = chaseSpeed;
+
+        ResumeAgent();
+
         agent.SetDestination(player.position);
     }
 
@@ -229,7 +283,7 @@ public class ZombiAI : MonoBehaviour
     // =========================
     void AttackUpdate()
     {
-        agent.isStopped = true;
+        StopAgent();
 
         Vector3 direction = player.position - transform.position;
         direction.y = 0.0f;
@@ -262,7 +316,6 @@ public class ZombiAI : MonoBehaviour
                 isWandering = false;
                 wanderTimer = wanderWaitTime;
 
-                // プレイヤーを見失ったのでリセット
                 hasPlayedDetectionGroan = false;
 
                 ChangeState(ZombiState.Idle);
@@ -275,7 +328,6 @@ public class ZombiAI : MonoBehaviour
     // =========================
     private void PlayDetectionSE()
     {
-        // すでに再生していたら何もしない
         if (hasPlayedDetectionGroan)
             return;
 
@@ -286,6 +338,19 @@ public class ZombiAI : MonoBehaviour
             audioSource.PlayOneShot(discoveryGroan);
 
             Debug.Log("ゾンビがプレイヤーを発見！うめき声再生！");
+        }
+    }
+
+    // =========================
+    // プレイヤー攻撃ヒット時SE
+    // =========================
+    public void PlayHitSE()
+    {
+        if (audioSource != null && hitSE != null)
+        {
+            audioSource.PlayOneShot(hitSE);
+
+            Debug.Log("プレイヤーの攻撃が命中！ヒットSE再生！");
         }
     }
 
@@ -348,7 +413,9 @@ public class ZombiAI : MonoBehaviour
         {
             case ZombiState.Idle:
 
-                agent.isStopped = true;
+                isWandering = false;
+
+                StopAgent();
 
                 animator.SetInteger("State", 0);
                 animator.CrossFade("Idle", 0.0f, 0);
@@ -357,7 +424,12 @@ public class ZombiAI : MonoBehaviour
 
             case ZombiState.Chase:
 
-                agent.isStopped = false;
+                ResumeAgent();
+
+                if (IsAgentReady())
+                {
+                    agent.speed = chaseSpeed;
+                }
 
                 animator.SetInteger("State", 1);
                 animator.CrossFade("Walk", 0.0f, 0);
@@ -366,7 +438,7 @@ public class ZombiAI : MonoBehaviour
 
             case ZombiState.Attack:
 
-                agent.isStopped = true;
+                StopAgent();
 
                 hasHitPlayer = false;
 
@@ -379,8 +451,14 @@ public class ZombiAI : MonoBehaviour
 
                 isWandering = false;
 
-                agent.isStopped = true;
-                agent.enabled = false;
+                // 安全に停止
+                StopAgent();
+
+                // NavMeshAgentを無効化
+                if (agent != null && agent.enabled)
+                {
+                    agent.enabled = false;
+                }
 
                 animator.SetInteger("State", 3);
                 animator.CrossFade("Die", 0.0f, 0);
