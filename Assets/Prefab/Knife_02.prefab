@@ -160,7 +160,7 @@ MonoBehaviour:
   attackInterval: 0.5
   knifeRange: 6
   knifeDamage: 10
-  attackPoint: {fileID: 0}
+  attackPoint: {fileID: 6408819420998609800}
   forwardOffset: 1
   heightOffset: 1
   enemyLayer:

@@ -21,6 +21,8 @@ public class PlayerRescueOperation : MonoBehaviour
     [SerializeField] private RescueState currentState = RescueState.Idle;
     [SerializeField] private float rescueDuration = 5.0f; // 蘇生にかかる時間
     [SerializeField] private float interactRange = 3.0f;  // 救助できる距離
+    [SerializeField] private PlayerInventory inventory;
+    //[SerializeField] private ItemData bandageItem;
 
     // アニメーション側から参照するためのフラグ
     public bool IsKneelingDown { get; private set; }
@@ -60,6 +62,11 @@ public class PlayerRescueOperation : MonoBehaviour
 
             if (startKey || startPad)
             {
+                 if (inventory.Count(ItemType.Bandage) <= 0)
+    {
+        Debug.Log("包帯がありません");
+        return;
+    }
                 ChangeState(RescueState.Rescuing);
             }
         }
@@ -125,6 +132,23 @@ public class PlayerRescueOperation : MonoBehaviour
                         targetNPC.transform.rotation = Quaternion.LookRotation(lookDir);
                     }
                 }
+
+                // 包帯を1個消費
+                if (inventory != null)
+                {
+                    bool consumed = inventory.Consume(ItemType.Bandage, 1);
+
+                    if (consumed)
+                    {
+                        Debug.Log("包帯を1個消費");
+                    }
+                    else
+                    {
+                        Debug.LogWarning("包帯消費失敗");
+                    }
+                }
+
+             
 
                 ChangeState(RescueState.Idle);
                 break;
