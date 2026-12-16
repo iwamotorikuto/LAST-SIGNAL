@@ -63,11 +63,12 @@ public class PlayerRescueOperation : MonoBehaviour
             if (startKey || startPad)
             {
                  if (inventory.Count(ItemType.Bandage) <= 0)
-    {
-        Debug.Log("包帯がありません");
-        return;
-    }
-                ChangeState(RescueState.Rescuing);
+                 {
+                      Debug.Log("包帯がありません");
+                    ChangeState(RescueState.Idle);
+                    return;
+                 }
+                 ChangeState(RescueState.Rescuing);
             }
         }
     }
