@@ -147,7 +147,7 @@ MonoBehaviour:
   fireRate: 0.3
   reloadTime: 2
   bulletSpeed: 50
-  inventory: {fileID: 4022618396028626075, guid: 9c5f4784b2b145641aaac1aa07906d50, type: 3}
+  inventory: {fileID: 0}
   bulletPrefab: {fileID: 97109352559924056, guid: be568298010c8d74187b811c9f5ba722, type: 3}
   muzzlePoint: {fileID: 3460099609392872960}
   aimCamera: {fileID: 0}
