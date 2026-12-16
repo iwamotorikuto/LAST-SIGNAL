@@ -8,7 +8,7 @@ public class ItemPickUp : MonoBehaviour
     [SerializeField] private ItemData data;
     [SerializeField] private int amount = 1;
 
-    PlayerInventory inventory;
+    private bool pickedUp = false;
 
     private void Reset()
     {
@@ -17,6 +17,10 @@ public class ItemPickUp : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
+        // 多重取得防止
+        if (pickedUp)
+            return;
+
         Debug.Log("接触 : " + other.name);
 
         PlayerInventory inv =
@@ -26,24 +30,44 @@ public class ItemPickUp : MonoBehaviour
             inv = other.GetComponentInParent<PlayerInventory>();
 
         if (inv == null)
-            inv = FindObjectOfType<PlayerInventory>();
-
-        Debug.Log("Inventory : " + inv);
-
-        if (inv == null)
         {
-            Debug.Log("PlayerInventory が見つからないよ　NULLです");
+            Debug.Log("PlayerInventory が見つからない");
             return;
         }
-
         int added = inv.Add(data, amount);
-        Debug.Log($"拾った: {data.itemName} / type={data.type} / +{added} / 所持={inv.Count(data.type)}");
 
-        if (added <= 0) return;
+        if (added <= 0)
+            return;
 
         amount -= added;
 
+        Debug.Log("残量 = " + amount);
+
         if (amount <= 0)
+        {
+            Debug.Log("アイテム削除");
+
             Destroy(gameObject);
+        }
+      
+        // 取得成功
+        if (amount <= 0)
+        {
+            pickedUp = true;
+
+            Collider col = GetComponent<Collider>();
+            if (col != null)
+                col.enabled = false;
+
+            Renderer[] renderers =
+                GetComponentsInChildren<Renderer>();
+
+            foreach (Renderer r in renderers)
+            {
+                r.enabled = false;
+            }
+
+            Destroy(gameObject);
+        }
     }
 }
