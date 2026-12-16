@@ -17,4 +17,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/LoadScene.unity
     guid: f023b2cf6be37a144818d8771e0d214e
+  - enabled: 1
+    path: Assets/Scenes/TutorialScene.unity
+    guid: f853856aaea3d6a49b71e5466402d675
   m_configObjects: {}
