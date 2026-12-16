@@ -62,14 +62,14 @@ public class PlayerCameraScript : MonoBehaviour
         float zoomRate = zoomedFOV / normalFOV;
 
         //左右:Player回転
-        yaw -= Input.GetAxis("Mouse X") * rotateSpeed * sensX * invertX;
-        yaw -= Input.GetAxis("Look X") * stickRotateSpeed * Time.deltaTime * sensX * invertX;
+        float mx = (Input.GetAxis("Mouse X") * rotateSpeed + Input.GetAxis("Look X") * stickRotateSpeed) * sensX * invertX;
+        yaw += mx * Time.deltaTime;
         yaw = Mathf.Clamp(yaw, minYaw, maxYaw);
-        Player.transform.Rotate(Vector3.up, yaw * Time.deltaTime);
+        Player.transform.Rotate(Vector3.up, mx * Time.deltaTime);
 
         //上下:角度を更新し、範囲内に制限
-        pitch -= Input.GetAxis("Mouse Y") * pitchSpeed * sensY * invertY;
-        pitch -= Input.GetAxis("Look Y") * stickPitchSpeed * Time.deltaTime * sensY * invertY;
+        pitch += Input.GetAxis("Mouse Y") * pitchSpeed * sensY * invertY;
+        pitch += Input.GetAxis("Look Y") * stickPitchSpeed * Time.deltaTime * sensY * invertY;
         pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
 
         //銃を構えているときは一人称カメラにする
