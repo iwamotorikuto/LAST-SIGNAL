@@ -1821,6 +1821,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4911185569791567613, guid: 7c655caa396fff34fb10df0c2e590bf9, type: 3}
   m_PrefabInstance: {fileID: 1677574285}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &408033351 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6531990225419971152, guid: 7c655caa396fff34fb10df0c2e590bf9, type: 3}
+  m_PrefabInstance: {fileID: 1677574285}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 408033339}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3bab06660e431f54d889c326c4ebb284, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &425942069
 GameObject:
   m_ObjectHideFlags: 0
@@ -3956,6 +3967,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8930137885728098703, guid: 2e8d810dc1c938f4598abd75fc8b7df7, type: 3}
+      propertyPath: weaponManager
+      value: 
+      objectReference: {fileID: 408033351}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
